@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Glitterbomb Garden — a magical game library for Audrey and Loretta">
+  <title>Glitterbomb Garden</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      background: linear-gradient(180deg, #FFDDF0 0%, #D4EDDA 100%);
+      background-attachment: fixed;
+      font-family: 'Nunito', sans-serif;
+      color: #5E2750;
+      min-height: 100vh;
+      overscroll-behavior: none;
+    }
+
+    /* Particle overlay */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    #particles[aria-hidden="true"] {}
+
+    .particle {
+      position: absolute;
+      bottom: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform;
+      animation: float-up linear infinite;
+    }
+
+    @keyframes float-up {
+      from {
+        transform: translateY(0);
+        opacity: 0;
+      }
+      30% {
+        opacity: 0.8;
+      }
+      to {
+        transform: translateY(-100vh);
+        opacity: 0;
+      }
+    }
+
+    /* Page layout */
+    #content {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 1.5rem;
+    }
+
+    .site-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 2.4rem;
+      color: #FFD700;
+      text-shadow: 2px 2px 0 #C9007A;
+      line-height: 1.2;
+    }
+
+    .site-subtitle {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #9B5E80;
+      margin-top: 0.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      .site-title {
+        font-size: 3.2rem;
+      }
+      .site-subtitle {
+        font-size: 1.2rem;
+      }
+    }
+
+    /* Game grid */
+    main {
+      flex: 1;
+    }
+
+    #game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+      padding: 1.5rem 1.5rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Game card */
+    .game-card {
+      display: block;
+      background: #FFF5FA;
+      border: 2px solid #F5C6E0;
+      border-radius: 20px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(200, 100, 160, 0.15);
+      transition: transform 120ms ease, box-shadow 120ms ease;
+      text-decoration: none;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .game-card:focus-visible {
+      outline: 3px solid #C9007A;
+      outline-offset: 3px;
+    }
+
+    .game-card:active {
+      transform: scale(0.96);
+      box-shadow: 0 2px 8px rgba(200, 100, 160, 0.2);
+      background: #F7C5E3;
+    }
+
+    .card-emoji {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 0.75rem;
+      line-height: 1;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #5E2750;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-tagline {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #9B5E80;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 400;
+      color: #9B5E80;
+      font-size: 0.9rem;
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="particles" aria-hidden="true"></div>
+
+  <div id="content">
+    <header>
+      <h1 class="site-title">
+        <span aria-hidden="true">🌸</span>
+        Glitterbomb Garden
+        <span aria-hidden="true">🌸</span>
+      </h1>
+      <p class="site-subtitle">Pick a game, little fairy!</p>
+    </header>
+
+    <main>
+      <div id="game-grid" role="list" aria-label="Game library"></div>
+    </main>
+
+    <footer>Made with 💖 for Audrey &amp; Loretta</footer>
+  </div>
+
+  <script>
+    // ─── Game Registry ────────────────────────────────────────────────────────
+    // To add a new game: add one object to this array and drop the game folder.
+    const GAMES = [
+      {
+        slug: "wicked-tycoon",
+        title: "Wicked Tycoon 3D",
+        tagline: "Build your empire, defy gravity.",
+        emoji: "🧙‍♀️",
+        accentColor: "#7B2FBE"
+      }
+      // future games go here
+    ];
+    // ─────────────────────────────────────────────────────────────────────────
+
+    // Render game cards
+    function renderGames() {
+      const grid = document.getElementById("game-grid");
+
+      GAMES.forEach(function(game) {
+        const card = document.createElement("a");
+        card.href = "/games/" + game.slug + "/";
+        card.className = "game-card";
+        card.setAttribute("role", "listitem");
+        card.setAttribute("aria-label", game.title);
+
+        // Per-card accent color on top border
+        if (game.accentColor) {
+          card.style.borderTop = "4px solid " + game.accentColor;
+        }
+
+        const emojiEl = document.createElement("span");
+        emojiEl.className = "card-emoji";
+        emojiEl.setAttribute("aria-hidden", "true");
+        emojiEl.textContent = game.emoji;
+
+        const titleEl = document.createElement("p");
+        titleEl.className = "card-title";
+        titleEl.textContent = game.title;
+
+        const taglineEl = document.createElement("p");
+        taglineEl.className = "card-tagline";
+        taglineEl.textContent = game.tagline;
+
+        card.appendChild(emojiEl);
+        card.appendChild(titleEl);
+        card.appendChild(taglineEl);
+        grid.appendChild(card);
+      });
+    }
+
+    // Particle system
+    function initParticles() {
+      var container = document.getElementById("particles");
+      var colors = ["#FFD700", "#FF9ED2", "#C8F7DC", "#FFFFFF"];
+      var count = 25;
+
+      for (var i = 0; i < count; i++) {
+        var dot = document.createElement("div");
+        dot.className = "particle";
+
+        var size = Math.random() * 4 + 4; // 4–8px
+        var left = Math.random() * 100;    // 0–100%
+        var duration = Math.random() * 4 + 4; // 4–8s
+        var delay = Math.random() * 6;         // 0–6s
+        var color = colors[Math.floor(Math.random() * colors.length)];
+
+        dot.style.width = size + "px";
+        dot.style.height = size + "px";
+        dot.style.left = left + "%";
+        dot.style.background = color;
+        dot.style.animationDuration = duration + "s";
+        dot.style.animationDelay = delay + "s";
+
+        container.appendChild(dot);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      renderGames();
+      initParticles();
+    });
+  </script>
+</body>
+</html>

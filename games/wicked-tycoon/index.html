@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Wicked Tycoon 3D</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Quicksand:wght@500;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #f5ecd6;
+    background: #0a0514;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+  button { font-family: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+  canvas { display: block; touch-action: none; }
+
+  #app { position: fixed; inset: 0; overflow: hidden; }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    z-index: 10;
+  }
+  .screen.active { display: flex; }
+
+  /* TITLE */
+  #screen-title {
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(50,200,120,0.3), transparent 55%),
+      radial-gradient(ellipse at 75% 80%, rgba(255,150,220,0.28), transparent 60%),
+      linear-gradient(160deg, #07030f 0%, #170b2e 45%, #0a0514 100%);
+    align-items: center; justify-content: center;
+    padding: 5vh 6vw;
+    text-align: center;
+  }
+  #screen-title::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 10% 30%, rgba(255,255,255,0.8) 0, transparent 2px),
+      radial-gradient(circle at 80% 15%, rgba(255,255,255,0.9) 0, transparent 2px),
+      radial-gradient(circle at 40% 80%, rgba(255,255,255,0.7) 0, transparent 2px),
+      radial-gradient(circle at 65% 55%, rgba(255,255,255,0.8) 0, transparent 2px),
+      radial-gradient(circle at 20% 65%, rgba(255,255,255,0.6) 0, transparent 2px),
+      radial-gradient(circle at 90% 75%, rgba(255,255,255,0.7) 0, transparent 2px);
+    pointer-events: none;
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .4; } to { opacity: 1; } }
+
+  .title-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: clamp(48px, 13vw, 120px);
+    line-height: 1;
+    background: linear-gradient(180deg, #b6ffcf 0%, #34c87a 50%, #0c5132 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 16px rgba(52,200,122,0.45));
+    letter-spacing: .04em;
+    margin-bottom: .1em;
+    position: relative; z-index: 2;
+  }
+  .title-sub {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 700;
+    font-size: clamp(22px, 6vw, 52px);
+    color: #ffb8e6;
+    text-shadow: 0 2px 12px rgba(255,130,210,0.55);
+    letter-spacing: .14em;
+    position: relative; z-index: 2;
+    margin-bottom: 1.5em;
+  }
+  .title-tag {
+    font-style: italic;
+    font-size: clamp(16px, 3.2vw, 22px);
+    color: #d6c9a8;
+    max-width: 520px;
+    margin: 0 auto 2.4em;
+    position: relative; z-index: 2;
+  }
+  .title-btn {
+    display: inline-block;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 700;
+    font-size: clamp(18px, 4vw, 24px);
+    letter-spacing: .12em;
+    padding: .9em 2.2em;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #34c87a, #166534);
+    color: #fff;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.15) inset, 0 10px 30px rgba(52,200,122,0.45);
+    position: relative; z-index: 2;
+    transition: transform .15s ease;
+  }
+  .title-btn:active { transform: translateY(2px); }
+  .title-btn.pink {
+    background: linear-gradient(135deg, #ff9cd6, #c03e8f);
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.15) inset, 0 10px 30px rgba(255,130,210,0.45);
+    margin-left: 14px;
+  }
+  .title-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; position: relative; z-index: 2; }
+
+  /* CHARACTER / WORLD SELECT */
+  .menu-screen {
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(255,180,230,0.18), transparent 55%),
+      radial-gradient(ellipse at 80% 70%, rgba(100,220,140,0.18), transparent 55%),
+      linear-gradient(160deg, #130826 0%, #0a0514 100%);
+    padding: 3vh 4vw;
+    overflow-y: auto;
+  }
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(26px, 6vw, 40px);
+    text-align: center;
+    color: #f5ecd6;
+    margin-bottom: .3em;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+  .section-sub {
+    font-style: italic;
+    text-align: center;
+    color: #c8b8e0;
+    font-size: clamp(14px, 3vw, 18px);
+    margin-bottom: 1.6em;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    max-width: 900px;
+    margin: 0 auto;
+    padding-bottom: 20px;
+  }
+  .char-card, .world-card {
+    background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 18px 14px 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .char-card:active, .world-card:active { transform: scale(.97); }
+  .char-card.selected, .world-card.selected {
+    border-color: #ffd76a;
+    box-shadow: 0 0 0 3px rgba(255,215,106,0.3), 0 10px 30px rgba(255,215,106,0.2);
+  }
+  .char-emoji { font-size: clamp(44px, 10vw, 64px); display: block; line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4)); }
+  .char-name { font-family: 'Cinzel Decorative', serif; font-size: clamp(16px, 3.5vw, 20px); margin-bottom: 4px; }
+  .char-tag { font-style: italic; font-size: clamp(11px, 2.4vw, 13px); color: #c8b8e0; min-height: 2.4em; }
+  .char-bonus { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.15); font-family: 'Quicksand', sans-serif; font-size: 11px; font-weight: 700; color: #ffd76a; letter-spacing: .05em; text-transform: uppercase; }
+
+  .char-card[data-char="elphaba"] { background: linear-gradient(160deg, rgba(52,200,122,0.25), rgba(10,40,20,0.3)); }
+  .char-card[data-char="glinda"]  { background: linear-gradient(160deg, rgba(255,156,214,0.25), rgba(60,10,40,0.3)); }
+  .char-card[data-char="fiyero"]  { background: linear-gradient(160deg, rgba(220,180,80,0.25), rgba(60,40,10,0.3)); }
+  .char-card[data-char="nessa"]   { background: linear-gradient(160deg, rgba(180,120,200,0.25), rgba(40,20,60,0.3)); }
+  .char-card[data-char="madame"]  { background: linear-gradient(160deg, rgba(140,80,180,0.25), rgba(30,10,50,0.3)); }
+  .char-card[data-char="boq"]     { background: linear-gradient(160deg, rgba(180,140,100,0.25), rgba(50,30,15,0.3)); }
+
+  .action-row { display: flex; justify-content: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .btn-primary {
+    font-family: 'Cinzel Decorative', serif; font-weight: 700; font-size: 18px; letter-spacing: .08em;
+    padding: 14px 32px; border-radius: 999px;
+    background: linear-gradient(135deg, #ffd76a, #d99a1c); color: #2b1a00;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.2) inset, 0 8px 24px rgba(255,200,50,0.35);
+    transition: transform .15s ease;
+  }
+  .btn-primary:active { transform: translateY(2px); }
+  .btn-primary:disabled { opacity: .4; filter: grayscale(60%); }
+  .btn-ghost {
+    font-family: 'Quicksand', sans-serif; font-weight: 700; padding: 14px 24px; border-radius: 999px;
+    border: 2px solid rgba(255,255,255,0.2); color: #f5ecd6;
+  }
+
+  .world-card[data-world="shiz"]            { background: linear-gradient(160deg, rgba(255,180,220,0.2), rgba(60,20,60,0.4)); }
+  .world-card[data-world="elphaba_estate"]  { background: linear-gradient(160deg, rgba(60,180,100,0.22), rgba(10,40,20,0.5)); }
+  .world-card[data-world="glinda_bubble"]   { background: linear-gradient(160deg, rgba(255,180,230,0.25), rgba(80,30,70,0.4)); }
+  .world-card[data-world="emerald_city"]    { background: linear-gradient(160deg, rgba(80,220,140,0.25), rgba(10,80,40,0.5)); }
+  .world-emoji { font-size: clamp(42px, 9vw, 56px); line-height: 1; margin-bottom: 10px; }
+  .world-name { font-family: 'Cinzel Decorative', serif; font-size: clamp(18px, 4vw, 22px); margin-bottom: 4px; }
+  .world-desc { font-style: italic; font-size: clamp(12px, 2.6vw, 14px); color: #e0d5c0; margin-bottom: 10px; }
+  .world-meta { font-family: 'Quicksand', sans-serif; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #ffd76a; }
+  .world-locked { filter: grayscale(70%) brightness(.7); pointer-events: none; }
+  .world-locked::after {
+    content: '🔒 ' attr(data-unlock);
+    position: absolute; inset: auto 0 0 0;
+    background: rgba(0,0,0,0.75);
+    padding: 8px; font-family: 'Quicksand', sans-serif; font-size: 12px; font-weight: 700;
+  }
+  .world-complete {
+    position: absolute; top: 8px; right: 8px;
+    background: linear-gradient(135deg, #ffd76a, #d99a1c); color: #2b1a00;
+    padding: 3px 10px; border-radius: 999px;
+    font-family: 'Quicksand', sans-serif; font-size: 10px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+
+  /* ===== GAME HUD ===== */
+  #screen-game { display: none; }
+  #screen-game.active { display: block; }
+
+  #game-canvas {
+    position: fixed; inset: 0;
+    z-index: 1;
+  }
+
+  #loading {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.85);
+    z-index: 50;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 18px;
+    color: #ffd76a;
+    letter-spacing: .1em;
+  }
+
+  .hud-top {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: env(safe-area-inset-top, 10px) 12px 10px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0));
+    z-index: 20;
+    pointer-events: none;
+  }
+  .hud-btn {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    pointer-events: auto;
+    backdrop-filter: blur(6px);
+  }
+  .hud-btn:active { background: rgba(255,255,255,0.22); }
+  .hud-info {
+    flex: 1;
+    min-width: 0;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 6px 12px;
+    pointer-events: auto;
+  }
+  .hud-world {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 14px;
+    color: #e0d5c0;
+    letter-spacing: .05em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hud-progress {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    color: #c8b8e0;
+  }
+  .coin-display {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: #ffd76a;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,215,106,0.5);
+    padding: 8px 16px;
+    border-radius: 999px;
+    white-space: nowrap;
+    text-shadow: 0 0 10px rgba(255,215,106,0.5);
+    backdrop-filter: blur(6px);
+    pointer-events: auto;
+  }
+  .coin-display::before { content: '✦ '; }
+
+  /* Joystick */
+  #joystick {
+    position: fixed;
+    left: 20px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 30px);
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+    border: 2px solid rgba(255,255,255,0.18);
+    z-index: 20;
+    touch-action: none;
+    backdrop-filter: blur(6px);
+  }
+  #joystick-knob {
+    position: absolute;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffd76a, #d99a1c);
+    box-shadow: 0 0 20px rgba(255,215,106,0.6), 0 4px 12px rgba(0,0,0,0.5);
+    left: 40px; top: 40px;
+    pointer-events: none;
+    transition: transform .05s linear;
+  }
+
+  /* Collect mail button (floats above mailbox in-world, but also this persistent one) */
+  #collect-btn {
+    position: fixed;
+    right: 20px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 30px);
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255,215,106,0.9), rgba(217,154,28,0.95));
+    border: 3px solid rgba(255,255,255,0.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'Cinzel Decorative', serif;
+    color: #2b1a00;
+    z-index: 20;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.3) inset, 0 10px 30px rgba(255,215,106,0.5);
+    transition: transform .1s ease;
+    pointer-events: auto;
+  }
+  #collect-btn:active { transform: scale(.92); }
+  #collect-btn.empty { filter: grayscale(40%) brightness(.75); }
+  #collect-btn.has-mail { animation: pulseMail 1.2s ease-in-out infinite; }
+  @keyframes pulseMail {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(0,0,0,0.3) inset, 0 10px 30px rgba(255,215,106,0.5); }
+    50%      { box-shadow: 0 0 0 1px rgba(0,0,0,0.3) inset, 0 10px 50px rgba(255,215,106,0.9), 0 0 60px rgba(255,215,106,0.5); }
+  }
+  #collect-btn .mail-icon { font-size: 32px; line-height: 1; }
+  #collect-btn .mail-amt { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+  /* Coin float */
+  .coin-pop {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: #ffd76a;
+    text-shadow: 0 0 10px rgba(255,215,106,0.9), 0 2px 4px rgba(0,0,0,0.7);
+    z-index: 100;
+    animation: coinFloat 1.2s ease-out forwards;
+  }
+  @keyframes coinFloat {
+    0%   { transform: translateY(0) scale(.5); opacity: 0; }
+    20%  { transform: translateY(-20px) scale(1.2); opacity: 1; }
+    100% { transform: translateY(-90px) scale(1); opacity: 0; }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 70px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: linear-gradient(135deg, #ffd76a, #d99a1c);
+    color: #2b1a00;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 700;
+    font-size: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    z-index: 3000;
+    opacity: 0;
+    transition: opacity .3s ease, transform .3s ease;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Settings modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 1000;
+    padding: 5vh 6vw;
+    animation: fadeIn .25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    max-width: 360px; width: 100%;
+    background: linear-gradient(160deg, #2a1a40, #130822);
+    border: 2px solid rgba(255,215,106,0.4);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: modalIn .3s cubic-bezier(.3,1.5,.6,1);
+  }
+  @keyframes modalIn { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-name { font-family: 'Cinzel Decorative', serif; font-size: 22px; margin-bottom: 18px; }
+  .settings-btn {
+    display: block; width: 100%;
+    padding: 14px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 15px;
+    color: #f5ecd6;
+    text-align: left;
+  }
+  .settings-btn:active { background: rgba(255,255,255,0.15); }
+  .settings-btn.danger { color: #ff9a9a; border-color: rgba(255,100,100,0.3); }
+  .modal-btn.cancel {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #c8b8e0;
+    padding: 14px;
+    border-radius: 14px;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 15px;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  /* Complete overlay */
+  .complete-overlay {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(255,215,106,0.3), rgba(0,0,0,0.9) 70%);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 2000;
+    padding: 5vh 6vw;
+    text-align: center;
+  }
+  .complete-overlay.active { display: flex; }
+  .complete-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: clamp(34px, 9vw, 56px);
+    background: linear-gradient(180deg, #fff, #ffd76a 50%, #d99a1c);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 16px rgba(255,215,106,0.6));
+    line-height: 1.1;
+    margin-bottom: .3em;
+  }
+  .complete-sub {
+    font-style: italic;
+    color: #ffe9b0;
+    font-size: 18px;
+    margin-bottom: 1.4em;
+  }
+  .fireworks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .firework {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    animation: fwExpand 1.5s ease-out forwards;
+  }
+  @keyframes fwExpand {
+    0% { transform: scale(0); opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+    100% { transform: scale(20); opacity: 0; box-shadow: 0 0 30px 10px currentColor; }
+  }
+
+  /* How to play overlay */
+  .howto {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 1500;
+    padding: 5vh 6vw;
+  }
+  .howto.active { display: flex; }
+  .howto-box {
+    max-width: 420px;
+    background: linear-gradient(160deg, #2a1a40, #130822);
+    border: 2px solid rgba(255,215,106,0.4);
+    border-radius: 24px;
+    padding: 24px;
+  }
+  .howto-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 22px;
+    color: #ffd76a;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .howto-list {
+    list-style: none;
+    padding: 0;
+  }
+  .howto-list li {
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.1);
+    font-size: 15px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .howto-list li:last-child { border: none; }
+  .howto-icon { font-size: 22px; flex-shrink: 0; }
+
+  @media (max-width: 500px) {
+    #joystick { width: 120px; height: 120px; left: 14px; bottom: 20px; }
+    #joystick-knob { width: 50px; height: 50px; left: 35px; top: 35px; }
+    #collect-btn { width: 90px; height: 90px; right: 14px; bottom: 20px; }
+    #collect-btn .mail-icon { font-size: 26px; }
+    #collect-btn .mail-amt { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TITLE -->
+  <div id="screen-title" class="screen active">
+    <div class="title-logo">Wicked</div>
+    <div class="title-sub">Tycoon</div>
+    <p class="title-tag">Walk the worlds of Oz — step on buttons to build your magical kingdom.</p>
+    <div class="title-row">
+      <button class="title-btn" data-action="start">✦ Begin ✦</button>
+      <button class="title-btn pink" id="continue-btn" data-action="continueGame" style="display:none">Continue</button>
+    </div>
+  </div>
+
+  <!-- CHARACTER -->
+  <div id="screen-character" class="screen menu-screen">
+    <h1 class="section-title">Choose Your Character</h1>
+    <p class="section-sub">Each grants a magical bonus…</p>
+    <div class="card-grid" id="char-grid"></div>
+    <div class="action-row">
+      <button class="btn-ghost" data-action="showTitle">← Back</button>
+      <button class="btn-primary" id="char-confirm" disabled data-action="confirmCharacter">Continue →</button>
+    </div>
+  </div>
+
+  <!-- WORLD -->
+  <div id="screen-world" class="screen menu-screen">
+    <h1 class="section-title">Choose Your World</h1>
+    <p class="section-sub">Build them all — switch anytime.</p>
+    <div class="card-grid" id="world-grid"></div>
+    <div class="action-row">
+      <button class="btn-ghost" data-action="showCharacter">← Characters</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+
+    <div class="hud-top">
+      <button class="hud-btn" data-action="showSettings" title="Menu">≡</button>
+      <div class="hud-info">
+        <div class="hud-world" id="hud-world-name">—</div>
+        <div class="hud-progress" id="hud-progress">0 / 0 built</div>
+      </div>
+      <div class="coin-display" id="coin-display">0</div>
+    </div>
+
+    <div id="joystick"><div id="joystick-knob"></div></div>
+
+    <button id="collect-btn" class="empty" data-action="collectMail">
+      <div class="mail-icon">📬</div>
+      <div class="mail-amt" id="collect-amt">empty</div>
+    </button>
+  </div>
+
+  <!-- Settings -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <div class="modal-name">Menu</div>
+      <button class="settings-btn" data-action="showHowTo">📖  How to Play</button>
+      <button class="settings-btn" data-action="settingsWorldSelect">🗺️  Switch World</button>
+      <button class="settings-btn" data-action="settingsCharacter">🎭  Change Character</button>
+      <button class="settings-btn" data-action="settingsTitle">🏠  Main Menu</button>
+      <button class="settings-btn danger" data-action="resetConfirm">💥  Reset All Progress</button>
+      <button class="modal-btn cancel" data-action="closeSettings">Close</button>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div class="howto" id="howto">
+    <div class="howto-box">
+      <div class="howto-title">How to Play ✨</div>
+      <ul class="howto-list">
+        <li><span class="howto-icon">🕹️</span><div>Use the <b>joystick</b> (bottom-left) or <b>W / A / S / D</b> keys on a keyboard to walk your character around.</div></li>
+        <li><span class="howto-icon">🟢</span><div>Walk onto the <b>glowing green button</b> to build the next piece of your world. It costs Ozonians — the price floats above it.</div></li>
+        <li><span class="howto-icon">📬</span><div>Ozonians collect in the <b>mailbox</b> over time. Tap the gold button (bottom-right) to scoop them up.</div></li>
+        <li><span class="howto-icon">👆</span><div><b>Drag the screen</b> (anywhere not on the joystick) to spin the camera.</div></li>
+        <li><span class="howto-icon">🏰</span><div>Finish all pieces to complete the world — then switch to another from the menu!</div></li>
+      </ul>
+      <button class="modal-btn cancel" data-action="closeHowTo">Got it!</button>
+    </div>
+  </div>
+
+  <!-- Complete overlay -->
+  <div class="complete-overlay" id="complete-overlay">
+    <div class="fireworks" id="fireworks"></div>
+    <div>
+      <div class="complete-title" id="complete-title">World Complete!</div>
+      <div class="complete-sub" id="complete-sub">A masterpiece worthy of Oz ✨</div>
+      <button class="btn-primary" data-action="continueAfterComplete">Onwards →</button>
+    </div>
+  </div>
+
+  <div id="loading" style="display:none">Summoning the world…</div>
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================================================================
+   WICKED TYCOON 3D
+   - Three.js third-person tycoon
+   - Step-on buy pads build pieces of the world in sequence
+   - Idle mailbox income, save/load per world
+   ========================================================================= */
+
+const SAVE_KEY = 'wickedTycoon3D_v1';
+const MAIL_CAP_MINUTES = 120;
+
+/* ---------- CHARACTERS ---------- */
+const CHARACTERS = {
+  elphaba: { name: 'Elphaba', emoji: '🧙‍♀️', tag: 'The Misunderstood Witch', bonus: '+15% income from all builds',  mult: { income: 1.15 }, color: 0x4caf6b, hairColor: 0x1a0a05, skinColor: 0x7bc08b, dressColor: 0x1a1a1a, hatColor: 0x111111 },
+  glinda:  { name: 'Glinda',   emoji: '👑', tag: 'Good Witch of the North',  bonus: 'Buildings cost 10% less',       mult: { cost: 0.90 },   color: 0xf7a8d3, hairColor: 0xf5d76e, skinColor: 0xffe0c0, dressColor: 0xff9cd6, hatColor: 0xffffff },
+  fiyero:  { name: 'Fiyero',   emoji: '🤴', tag: 'Vinkun Prince',            bonus: '+2500 starting coins',           mult: { startBonus: 2500 }, color: 0xdcb450, hairColor: 0x2a1a0a, skinColor: 0xd9a074, dressColor: 0x8a6d2e, hatColor: 0x4a3a1a },
+  nessa:   { name: 'Nessarose',emoji: '👠', tag: 'Governor of Munchkinland', bonus: 'Mailbox holds 50% more',        mult: { mailCap: 1.5 }, color: 0xb47ac8, hairColor: 0x3a1a3a, skinColor: 0xffd8c0, dressColor: 0xc94a6b, hatColor: 0x7a2a5a },
+  madame:  { name: 'Madame Morrible', emoji: '🪄', tag: 'Headmistress of Shiz', bonus: '+20% income, -5% cost',    mult: { income: 1.20, cost: 0.95 }, color: 0x8c5ab8, hairColor: 0x888888, skinColor: 0xe8c8b0, dressColor: 0x5a2a7a, hatColor: 0x3a1a5a },
+  boq:     { name: 'Boq',      emoji: '🎩', tag: 'The Kind Munchkin',         bonus: 'Faster income (every 45s)',    mult: { tickSpeed: 0.75 }, color: 0xb48c64, hairColor: 0x6a3a1a, skinColor: 0xf0cfa0, dressColor: 0x3a5a8a, hatColor: 0x1a1a1a }
+};
+
+/* ---------- WORLDS ----------
+   Each world has buildings with:
+   - name, emoji, desc, cost, income, and a spawn function that places 3D objects
+   - positions are roughly laid out for a coherent growing build
+*/
+const WORLDS = {
+  shiz: {
+    name: 'Shiz University',
+    subtitle: 'Where Elphaba and Glinda met.',
+    emoji: '🎓',
+    ground: { color: 0x3a1d4a, accent: 0x6a3a7a }, // purple campus
+    sky: 0x2d1040,
+    fog: { color: 0x2d1040, near: 25, far: 80 },
+    buildings: [
+      { name: 'Welcome Arch',   emoji: '🏛️', desc: 'Iron gates of Shiz', cost: 0,    income: 50,   pos: [0,0,-8], build: 'shizArch' },
+      { name: 'Stone Path',     emoji: '🛤️', desc: 'A path to guide you', cost: 100,   income: 100,   pos: [0,0,0],  build: 'shizPath' },
+      { name: 'Dormitory',      emoji: '🛏️', desc: 'A cozy dorm room',    cost: 250,   income: 180,   pos: [-8,0,2], build: 'shizDorm' },
+      { name: 'Study Nook',     emoji: '📚', desc: 'Piles of spellbooks', cost: 500,  income: 350,   pos: [8,0,2],  build: 'shizStudy' },
+      { name: 'Tea Garden',     emoji: '🌸', desc: 'Cherry blossoms',     cost: 1000,  income: 700,   pos: [-8,0,10], build: 'shizGarden' },
+      { name: 'Lecture Hall',   emoji: '🎒', desc: "Morrible's class",    cost: 2000,  income: 1400,  pos: [8,0,10], build: 'shizLecture' },
+      { name: 'Ozdust Ballroom',emoji: '💃', desc: 'Famous dance floor',  cost: 4000, income: 2800, pos: [0,0,14], build: 'shizBallroom' },
+      { name: 'Library Tower',  emoji: '🗝️', desc: 'Ancient grimoires',   cost: 8000, income: 5500, pos: [-8,0,20], build: 'shizLibrary' },
+      { name: 'Sorcery Lab',    emoji: '⚗️', desc: 'Bubbling cauldrons',  cost: 16000, income: 11000, pos: [8,0,20], build: 'shizLab' },
+      { name: 'Bell Tower',     emoji: '🔔', desc: 'The great bell',      cost: 32000,income: 22000, pos: [0,0,26], build: 'shizBell' }
+    ]
+  },
+  elphaba_estate: {
+    name: "Elphaba's Estate",
+    subtitle: "A magical forest retreat.",
+    emoji: '🧪',
+    ground: { color: 0x1a3a1f, accent: 0x2a5a2f },
+    sky: 0x0a2615,
+    fog: { color: 0x0a2615, near: 25, far: 75 },
+    buildings: [
+      { name: 'Forest Path',     emoji: '🌿', desc: 'Into the trees',      cost: 0,    income: 75,   pos: [0,0,-8], build: 'elphPath' },
+      { name: 'Mossy Cottage',   emoji: '🏡', desc: 'A humble start',      cost: 125,   income: 150,   pos: [0,0,0],  build: 'elphCottage' },
+      { name: 'Herb Garden',     emoji: '🌱', desc: 'Rosemary & sage',     cost: 300,   income: 250,  pos: [-8,0,2], build: 'elphHerbs' },
+      { name: 'Broomshed',       emoji: '🧹', desc: 'Enchanted brooms',    cost: 650,  income: 500,  pos: [8,0,2],  build: 'elphBroom' },
+      { name: 'Potion Kitchen',  emoji: '🍵', desc: 'Bottled memories',    cost: 1400,  income: 1050, pos: [-8,0,10], build: 'elphPotion' },
+      { name: 'Raven Tower',     emoji: '🦅', desc: 'Messenger birds',     cost: 2800,  income: 2100,  pos: [8,0,10], build: 'elphRaven' },
+      { name: 'Moon Pond',       emoji: '🌙', desc: 'Reflects truths',     cost: 5500, income: 4000, pos: [0,0,14], build: 'elphPond' },
+      { name: 'Crystal Observatory', emoji: '🔮', desc: 'Watching stars',  cost: 11000, income: 7800, pos: [-8,0,20], build: 'elphCrystal' },
+      { name: 'Gravity Peak',    emoji: '⛰️', desc: 'Where she flew',      cost: 22000, income: 15000, pos: [8,0,20], build: 'elphPeak' },
+      { name: 'Fortress',        emoji: '🏯', desc: 'Hidden & mighty',     cost: 44000,income: 28000, pos: [0,0,26], build: 'elphFortress' }
+    ]
+  },
+  glinda_bubble: {
+    name: "Glinda's Bubble Palace",
+    subtitle: 'Pink. Pretty. Popular.',
+    emoji: '🫧',
+    ground: { color: 0xe68bc6, accent: 0xf7b5d8 },
+    sky: 0xffc8e6,
+    fog: { color: 0xffc8e6, near: 30, far: 90 },
+    buildings: [
+      { name: 'Pink Pathway',    emoji: '💖', desc: 'A path of petals',    cost: 0,    income: 75,   pos: [0,0,-8], build: 'glindaPath' },
+      { name: 'Boudoir',         emoji: '💄', desc: 'Hair & makeup',       cost: 150,   income: 150,   pos: [0,0,0],  build: 'glindaBoudoir' },
+      { name: 'Tiara Vault',     emoji: '👑', desc: 'One for every day',   cost: 350,   income: 280,  pos: [-8,0,2], build: 'glindaTiara' },
+      { name: 'Dress Closet',    emoji: '👗', desc: 'Glitter by shade',    cost: 750,  income: 550,  pos: [8,0,2],  build: 'glindaDress' },
+      { name: 'Candy Garden',    emoji: '🌷', desc: 'Flowers you eat',     cost: 1600,  income: 1100, pos: [-8,0,10], build: 'glindaCandy' },
+      { name: 'Bubble Fountain', emoji: '⛲', desc: 'Pink sparkling',      cost: 3200,  income: 2250, pos: [8,0,10], build: 'glindaFountain' },
+      { name: 'Popular Parlor',  emoji: '💅', desc: 'Very popular',        cost: 6500, income: 4400, pos: [0,0,14], build: 'glindaParlor' },
+      { name: 'Grand Ballroom',  emoji: '💎', desc: 'Diamond chandeliers', cost: 13000, income: 8200, pos: [-8,0,20], build: 'glindaBallroom' },
+      { name: 'Wand Gallery',    emoji: '🪄', desc: 'Every wand shines',   cost: 26000,income: 16000, pos: [8,0,20], build: 'glindaWands' },
+      { name: 'The Glinda Tower',emoji: '🏰', desc: 'Everyone talks!',     cost: 55000,income: 30000,pos: [0,0,26], build: 'glindaTower' }
+    ]
+  },
+  emerald_city: {
+    name: 'Emerald City',
+    subtitle: "Oz's glittering capital.",
+    emoji: '💚',
+    ground: { color: 0x1a6b42, accent: 0x2d9b68 },
+    sky: 0x0c3a22,
+    fog: { color: 0x0c3a22, near: 25, far: 80 },
+    requires: ['shiz'],
+    buildings: [
+      { name: 'City Gates',     emoji: '🏛️', desc: 'Famous green gates',   cost: 0,    income: 125,  pos: [0,0,-8], build: 'emCityGate' },
+      { name: 'Yellow Brick',   emoji: '🟨', desc: 'The road ends here',   cost: 250,  income: 225,  pos: [0,0,0],  build: 'emCityPath' },
+      { name: 'Market Stall',   emoji: '🥬', desc: 'Everything is green', cost: 600,  income: 450, pos: [-8,0,2], build: 'emCityMarket' },
+      { name: 'Jewel Bakery',   emoji: '🧁', desc: 'Gem-topped cupcakes',  cost: 1300,  income: 875, pos: [8,0,2],  build: 'emCityBakery' },
+      { name: 'Opera House',    emoji: '🎭', desc: 'Finest music of Oz',   cost: 2800,  income: 1750, pos: [-8,0,10], build: 'emCityOpera' },
+      { name: 'Ruby Hotel',     emoji: '💍', desc: 'Where stars stay',     cost: 5500, income: 3400, pos: [8,0,10], build: 'emCityHotel' },
+      { name: 'Sky Carriage',   emoji: '🎡', desc: 'Rides over the city',  cost: 11000, income: 6400, pos: [0,0,14], build: 'emCityFerris' },
+      { name: 'Wizard Museum',  emoji: '🎩', desc: 'Ancient artifacts',    cost: 22000, income: 12000, pos: [-8,0,20], build: 'emCityMuseum' },
+      { name: 'Cathedral',      emoji: '⛪', desc: 'Spiritual heart',      cost: 45000,income: 22000, pos: [8,0,20], build: 'emCityCathedral' },
+      { name: "Wizard's Palace",emoji: '🏰', desc: 'The jewel of Oz',     cost: 90000,income: 42000,pos: [0,0,26], build: 'emCityPalace' }
+    ]
+  }
+};
+
+/* ---------- STATE ---------- */
+let state = {
+  character: null,
+  currentWorld: null,
+  worlds: {},        // { worldKey: { owned: [indexes] } }
+  coins: 0,
+  mailbox: 0,
+  lastMailTick: Date.now(),
+  completedWorlds: [],
+  seenHowTo: false
+};
+
+/* ---------- UTILITIES ---------- */
+function $(id) { return document.getElementById(id); }
+function fmt(n) {
+  n = Math.floor(n);
+  if (n >= 1e9) return (n/1e9).toFixed(2)+'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if (n >= 1e4) return (n/1e3).toFixed(1)+'K';
+  return n.toLocaleString();
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch(e) {} }
+function load() { try { const r = localStorage.getItem(SAVE_KEY); return r ? JSON.parse(r) : null; } catch(e) { return null; } }
+function charMult(k, def) {
+  const c = state.character ? CHARACTERS[state.character] : null;
+  if (!c || !c.mult || c.mult[k] === undefined) return def;
+  return c.mult[k];
+}
+function totalIncomePerMinute() {
+  let total = 0;
+  Object.keys(state.worlds).forEach(worldKey => {
+    const w = WORLDS[worldKey];
+    if (!w) return;
+    (state.worlds[worldKey].owned || []).forEach(idx => { total += w.buildings[idx].income; });
+  });
+  return total * charMult('income', 1);
+}
+function mailCap() { return MAIL_CAP_MINUTES * charMult('mailCap', 1); }
+
+/* =========================================================================
+   3D SCENE MANAGER
+   ========================================================================= */
+const Scene3D = {
+  renderer: null, scene: null, camera: null,
+  player: null,
+  worldGroup: null,      // container for world geometry
+  buyPads: [],           // array of {mesh, index, priceSprite, group}
+  buildingGroups: [],    // array of THREE.Group, one per building index
+  mailboxMesh: null,
+  cameraAngle: Math.PI,  // radians, rotation around player
+  cameraDistance: 10,
+  cameraHeight: 6,
+  clock: null,
+
+  init(canvas) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+
+    this.clock = new THREE.Clock();
+
+    window.addEventListener('resize', () => this.onResize());
+  },
+
+  onResize() {
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.updateProjectionMatrix();
+  },
+
+  clearScene() {
+    while (this.scene.children.length > 0) {
+      const obj = this.scene.children[0];
+      this.scene.remove(obj);
+    }
+    this.buyPads = [];
+    this.buildingGroups = [];
+    this.worldGroup = null;
+    this.player = null;
+    this.mailboxMesh = null;
+  },
+
+  buildWorld(worldKey) {
+    this.clearScene();
+    const w = WORLDS[worldKey];
+    this.scene.background = new THREE.Color(w.sky);
+    this.scene.fog = new THREE.Fog(w.fog.color, w.fog.near, w.fog.far);
+
+    // Lights
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+    this.scene.add(ambient);
+    const sun = new THREE.DirectionalLight(0xfff4d6, 0.9);
+    sun.position.set(15, 25, 10);
+    sun.castShadow = true;
+    sun.shadow.mapSize.width = 1024;
+    sun.shadow.mapSize.height = 1024;
+    sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
+    sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
+    sun.shadow.camera.near = 0.5; sun.shadow.camera.far = 60;
+    this.scene.add(sun);
+
+    // Accent light for magic atmosphere
+    const accent = new THREE.PointLight(w.ground.accent, 0.5, 40);
+    accent.position.set(0, 10, 14);
+    this.scene.add(accent);
+
+    // Ground
+    const groundGeo = new THREE.PlaneGeometry(80, 80);
+    const groundMat = new THREE.MeshStandardMaterial({ color: w.ground.color, roughness: 0.9 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    this.scene.add(ground);
+
+    // Decorative ground accent ring
+    const ringGeo = new THREE.RingGeometry(18, 22, 48);
+    const ringMat = new THREE.MeshBasicMaterial({ color: w.ground.accent, side: THREE.DoubleSide, transparent: true, opacity: 0.3 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.02;
+    this.scene.add(ring);
+
+    // Star/sparkle particles in sky
+    this.addAtmosphereParticles(w);
+
+    // World group for buildings & pads
+    this.worldGroup = new THREE.Group();
+    this.scene.add(this.worldGroup);
+
+    // Create building groups (each starts empty; populated when purchased) and buy pads
+    const owned = new Set((state.worlds[worldKey].owned) || []);
+    w.buildings.forEach((b, idx) => {
+      const group = new THREE.Group();
+      group.position.set(b.pos[0], b.pos[1], b.pos[2]);
+      this.worldGroup.add(group);
+      this.buildingGroups.push(group);
+      if (owned.has(idx)) {
+        BuildingBuilder.build(b.build, group, CHARACTERS[state.character]);
+      }
+    });
+
+    // Create buy pad for next unpurchased building
+    this.refreshBuyPad();
+
+    // Mailbox near spawn
+    this.mailboxMesh = this.createMailbox();
+    this.mailboxMesh.position.set(3, 0, -5);
+    this.scene.add(this.mailboxMesh);
+
+    // Player
+    this.player = CharacterBuilder.build(CHARACTERS[state.character]);
+    this.player.position.set(0, 0, -12);
+    this.scene.add(this.player);
+  },
+
+  addAtmosphereParticles(world) {
+    // Simple floating particles based on world
+    const count = 60;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      positions[i*3] = (Math.random() - 0.5) * 60;
+      positions[i*3+1] = Math.random() * 20 + 2;
+      positions[i*3+2] = (Math.random() - 0.5) * 60;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: world.ground.accent,
+      size: 0.3,
+      transparent: true,
+      opacity: 0.8,
+      depthWrite: false
+    });
+    const points = new THREE.Points(geo, mat);
+    this.scene.add(points);
+    this._particles = points;
+  },
+
+  refreshBuyPad() {
+    // Remove old pad
+    this.buyPads.forEach(p => this.worldGroup.remove(p.group));
+    this.buyPads = [];
+
+    const worldKey = state.currentWorld;
+    const w = WORLDS[worldKey];
+    const owned = new Set(state.worlds[worldKey].owned || []);
+    const nextIdx = w.buildings.findIndex((_, i) => !owned.has(i));
+    if (nextIdx === -1) return; // world complete
+
+    const b = w.buildings[nextIdx];
+    const adjCost = Math.round(b.cost * charMult('cost', 1));
+
+    // Pad: a glowing green platform
+    const padGroup = new THREE.Group();
+    const padRadius = 1.6;
+    const padGeo = new THREE.CylinderGeometry(padRadius, padRadius, 0.2, 24);
+    const padMat = new THREE.MeshStandardMaterial({
+      color: 0x34c87a,
+      emissive: 0x0c8040,
+      emissiveIntensity: 0.6,
+      roughness: 0.4
+    });
+    const pad = new THREE.Mesh(padGeo, padMat);
+    pad.position.y = 0.1;
+    pad.receiveShadow = true;
+    padGroup.add(pad);
+
+    // Glowing rim
+    const rimGeo = new THREE.TorusGeometry(padRadius + 0.05, 0.08, 8, 24);
+    const rimMat = new THREE.MeshBasicMaterial({ color: 0xb6ffcf });
+    const rim = new THREE.Mesh(rimGeo, rimMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.2;
+    padGroup.add(rim);
+
+    // Glow light
+    const padLight = new THREE.PointLight(0x34c87a, 1.2, 8);
+    padLight.position.y = 1.5;
+    padGroup.add(padLight);
+
+    // Price sprite (floating)
+    const priceSprite = this.makePriceSprite(b.name, adjCost, b.emoji);
+    priceSprite.position.y = 3;
+    padGroup.add(priceSprite);
+
+    padGroup.position.set(b.pos[0], 0, b.pos[2]);
+    this.worldGroup.add(padGroup);
+
+    this.buyPads.push({
+      group: padGroup, index: nextIdx, priceSprite, cost: adjCost, pad, rim, padLight, baseY: 3
+    });
+  },
+
+  makePriceSprite(name, cost, emoji) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+
+    // Background bubble
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    this.roundRect(ctx, 20, 40, 472, 180, 30);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd76a';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Emoji
+    ctx.font = '72px "Apple Color Emoji", "Segoe UI Emoji", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(emoji, 100, 130);
+
+    // Name
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f5ecd6';
+    ctx.fillText(name, 170, 100);
+
+    // Price
+    ctx.font = 'bold 44px Georgia, serif';
+    ctx.fillStyle = '#ffd76a';
+    ctx.fillText('✦ ' + fmt(cost), 170, 160);
+
+    // Step-on prompt
+    ctx.font = '22px Georgia, serif';
+    ctx.fillStyle = '#b6ffcf';
+    ctx.textAlign = 'center';
+    ctx.fillText('Step on to build', 256, 210);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(4, 2, 1);
+    sprite.renderOrder = 999;
+    return sprite;
+  },
+
+  roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+w-r, y);
+    ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+    ctx.lineTo(x+w, y+h-r);
+    ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    ctx.lineTo(x+r, y+h);
+    ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+    ctx.lineTo(x, y+r);
+    ctx.quadraticCurveTo(x, y, x+r, y);
+    ctx.closePath();
+  },
+
+  createMailbox() {
+    const g = new THREE.Group();
+    // Post
+    const postGeo = new THREE.BoxGeometry(0.3, 2, 0.3);
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x5a3a1a });
+    const post = new THREE.Mesh(postGeo, postMat);
+    post.position.y = 1;
+    post.castShadow = true;
+    g.add(post);
+
+    // Box
+    const boxGeo = new THREE.BoxGeometry(1.2, 0.7, 0.8);
+    const boxMat = new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xd99a1c, emissiveIntensity: 0.2 });
+    const box = new THREE.Mesh(boxGeo, boxMat);
+    box.position.y = 2.2;
+    box.castShadow = true;
+    g.add(box);
+
+    // Flag
+    const flagGeo = new THREE.BoxGeometry(0.05, 0.4, 0.3);
+    const flagMat = new THREE.MeshStandardMaterial({ color: 0xff4a7a });
+    const flag = new THREE.Mesh(flagGeo, flagMat);
+    flag.position.set(0.65, 2.4, 0);
+    g.add(flag);
+    g.userData.flag = flag;
+
+    // Glow
+    const light = new THREE.PointLight(0xffd76a, 0.8, 6);
+    light.position.y = 2.2;
+    g.add(light);
+    g.userData.light = light;
+
+    return g;
+  },
+
+  update(dt, input) {
+    if (!this.player) return;
+
+    // Movement via joystick or WASD
+    const speed = 6.5;
+    const move = input.getMoveVector();
+    const dx = move.x;
+    const dz = move.z;
+    const mag = Math.sqrt(dx*dx + dz*dz);
+    if (mag > 0.05) {
+      // Convert joystick (screen) to world direction based on camera angle
+      // Camera looks along +z relative to angle; joystick up = forward (away from camera)
+      const forward = { x: Math.sin(this.cameraAngle), z: Math.cos(this.cameraAngle) };
+      const right =   { x: Math.sin(this.cameraAngle + Math.PI/2), z: Math.cos(this.cameraAngle + Math.PI/2) };
+      const moveX = forward.x * (-dz) + right.x * dx;
+      const moveZ = forward.z * (-dz) + right.z * dx;
+      const len = Math.sqrt(moveX*moveX + moveZ*moveZ);
+      if (len > 0) {
+        const nx = moveX / len, nz = moveZ / len;
+        this.player.position.x += nx * speed * dt * Math.min(mag, 1);
+        this.player.position.z += nz * speed * dt * Math.min(mag, 1);
+        // Face direction of movement
+        this.player.rotation.y = Math.atan2(nx, nz);
+        // Bob/walk animation
+        if (this.player.userData.animate) this.player.userData.animate(this.clock.getElapsedTime(), true);
+      }
+    } else {
+      if (this.player.userData.animate) this.player.userData.animate(this.clock.getElapsedTime(), false);
+    }
+
+    // Clamp player to ground area
+    const B = 38;
+    this.player.position.x = Math.max(-B, Math.min(B, this.player.position.x));
+    this.player.position.z = Math.max(-B, Math.min(B, this.player.position.z));
+
+    // Update camera to follow player
+    const targetX = this.player.position.x - Math.sin(this.cameraAngle) * this.cameraDistance;
+    const targetZ = this.player.position.z - Math.cos(this.cameraAngle) * this.cameraDistance;
+    this.camera.position.x += (targetX - this.camera.position.x) * 0.12;
+    this.camera.position.y += (this.player.position.y + this.cameraHeight - this.camera.position.y) * 0.12;
+    this.camera.position.z += (targetZ - this.camera.position.z) * 0.12;
+    this.camera.lookAt(this.player.position.x, this.player.position.y + 1.2, this.player.position.z);
+
+    // Animate buy pads
+    const t = this.clock.getElapsedTime();
+    this.buyPads.forEach(p => {
+      p.priceSprite.position.y = p.baseY + Math.sin(t * 2) * 0.2;
+      p.rim.scale.set(1 + Math.sin(t*3)*0.05, 1, 1 + Math.sin(t*3)*0.05);
+      p.padLight.intensity = 1.2 + Math.sin(t*3)*0.3;
+    });
+
+    // Animate mailbox flag
+    if (this.mailboxMesh && this.mailboxMesh.userData.flag) {
+      const hasMail = state.mailbox > 0;
+      if (hasMail) {
+        this.mailboxMesh.userData.flag.rotation.z = Math.sin(t*8) * 0.1;
+        this.mailboxMesh.userData.light.intensity = 0.8 + Math.sin(t*4)*0.3;
+      } else {
+        this.mailboxMesh.userData.flag.rotation.z = 0;
+        this.mailboxMesh.userData.light.intensity = 0.4;
+      }
+    }
+
+    // Atmosphere particles
+    if (this._particles) {
+      this._particles.rotation.y += dt * 0.02;
+      const pos = this._particles.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i) + dt * 0.5;
+        pos.setY(i, y > 22 ? 2 : y);
+      }
+      pos.needsUpdate = true;
+    }
+
+    // Check if player stepped on buy pad
+    this.buyPads.forEach(p => {
+      const pad = p.group.position;
+      const dx = this.player.position.x - pad.x;
+      const dz = this.player.position.z - pad.z;
+      if (Math.sqrt(dx*dx + dz*dz) < 1.6) {
+        Game.attemptPurchase(p.index);
+      }
+    });
+  },
+
+  render() {
+    this.renderer.render(this.scene, this.camera);
+  },
+
+  // Pop-in building after purchase
+  spawnBuildingFor(index) {
+    const worldKey = state.currentWorld;
+    const w = WORLDS[worldKey];
+    const b = w.buildings[index];
+    const group = this.buildingGroups[index];
+    if (!group) return;
+    // Clear any prior children (defensive)
+    while (group.children.length > 0) group.remove(group.children[0]);
+    BuildingBuilder.build(b.build, group, CHARACTERS[state.character]);
+    // Animation: pop up from ground
+    group.scale.set(0.01, 0.01, 0.01);
+    const startTime = this.clock.getElapsedTime();
+    const duration = 0.7;
+    const animate = () => {
+      const t = Math.min(1, (this.clock.getElapsedTime() - startTime) / duration);
+      // Elastic-ish ease
+      const eased = 1 - Math.pow(1 - t, 3);
+      const s = eased * 1.1 - 0.1 * Math.max(0, eased - 0.9);
+      group.scale.set(Math.max(0.01, s), Math.max(0.01, s), Math.max(0.01, s));
+      if (t < 1) requestAnimationFrame(animate);
+      else group.scale.set(1, 1, 1);
+    };
+    animate();
+
+    // Sparkle burst
+    this.sparkleBurst(b.pos[0], 2, b.pos[2]);
+  },
+
+  sparkleBurst(x, y, z) {
+    const group = new THREE.Group();
+    const count = 20;
+    for (let i = 0; i < count; i++) {
+      const g = new THREE.SphereGeometry(0.08, 6, 6);
+      const m = new THREE.MeshBasicMaterial({ color: [0xffd76a, 0xff9cd6, 0xb6ffcf][Math.floor(Math.random()*3)] });
+      const s = new THREE.Mesh(g, m);
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 0.5;
+      const speed = 3 + Math.random() * 4;
+      s.userData.vx = Math.cos(theta) * Math.cos(phi) * speed;
+      s.userData.vy = Math.sin(phi) * speed + 3;
+      s.userData.vz = Math.sin(theta) * Math.cos(phi) * speed;
+      s.position.set(x, y, z);
+      group.add(s);
+    }
+    this.scene.add(group);
+    const start = this.clock.getElapsedTime();
+    const animate = () => {
+      const t = this.clock.getElapsedTime() - start;
+      const dt = 0.016;
+      group.children.forEach(c => {
+        c.position.x += c.userData.vx * dt;
+        c.position.y += c.userData.vy * dt;
+        c.position.z += c.userData.vz * dt;
+        c.userData.vy -= 9 * dt;
+        c.material.opacity = Math.max(0, 1 - t * 0.8);
+        c.material.transparent = true;
+      });
+      if (t < 1.5) requestAnimationFrame(animate);
+      else this.scene.remove(group);
+    };
+    animate();
+  }
+};
+
+/* =========================================================================
+   CHARACTER BUILDER — low-poly stylized characters
+   ========================================================================= */
+const CharacterBuilder = {
+  build(charDef) {
+    const g = new THREE.Group();
+    const skin = charDef.skinColor || 0xffd6b0;
+    const dress = charDef.dressColor || 0x6a3a8a;
+    const hat = charDef.hatColor || 0x111111;
+    const hair = charDef.hairColor || 0x3a1a0a;
+
+    // Body
+    const bodyGeo = new THREE.CylinderGeometry(0.45, 0.6, 1.1, 10);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: dress, roughness: 0.7 });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.position.y = 0.8;
+    body.castShadow = true;
+    g.add(body);
+
+    // Skirt flare
+    const skirtGeo = new THREE.ConeGeometry(0.85, 0.7, 16, 1, true);
+    const skirtMat = new THREE.MeshStandardMaterial({ color: dress, roughness: 0.7, side: THREE.DoubleSide });
+    const skirt = new THREE.Mesh(skirtGeo, skirtMat);
+    skirt.position.y = 0.6;
+    skirt.castShadow = true;
+    g.add(skirt);
+
+    // Head
+    const headGeo = new THREE.SphereGeometry(0.35, 14, 14);
+    const headMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6 });
+    const head = new THREE.Mesh(headGeo, headMat);
+    head.position.y = 1.7;
+    head.castShadow = true;
+    g.add(head);
+
+    // Hair back
+    const hairGeo = new THREE.SphereGeometry(0.38, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.8 });
+    const hairMesh = new THREE.Mesh(hairGeo, hairMat);
+    hairMesh.position.y = 1.75;
+    g.add(hairMesh);
+
+    // Eyes (two small black dots on a flat plane facing front)
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+    const eyeGeo = new THREE.SphereGeometry(0.04, 6, 6);
+    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+    eyeL.position.set(-0.11, 1.72, 0.32);
+    g.add(eyeL);
+    const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+    eyeR.position.set(0.11, 1.72, 0.32);
+    g.add(eyeR);
+
+    // Cheeks (subtle)
+    const cheekMat = new THREE.MeshBasicMaterial({ color: 0xffa0b0, transparent: true, opacity: 0.4 });
+    const cheekGeo = new THREE.SphereGeometry(0.06, 6, 6);
+    const cheekL = new THREE.Mesh(cheekGeo, cheekMat);
+    cheekL.position.set(-0.17, 1.63, 0.28);
+    g.add(cheekL);
+    const cheekR = cheekL.clone();
+    cheekR.position.set(0.17, 1.63, 0.28);
+    g.add(cheekR);
+
+    // Hat or tiara or headpiece based on character
+    if (charDef === CHARACTERS.elphaba || charDef === CHARACTERS.madame) {
+      // Witch hat
+      const hatBaseGeo = new THREE.TorusGeometry(0.4, 0.06, 8, 16);
+      const hatBaseMat = new THREE.MeshStandardMaterial({ color: hat, roughness: 0.8 });
+      const hatBase = new THREE.Mesh(hatBaseGeo, hatBaseMat);
+      hatBase.position.y = 2.0;
+      hatBase.rotation.x = Math.PI / 2;
+      g.add(hatBase);
+      const hatConeGeo = new THREE.ConeGeometry(0.3, 0.8, 12);
+      const hatCone = new THREE.Mesh(hatConeGeo, hatBaseMat);
+      hatCone.position.y = 2.4;
+      g.add(hatCone);
+    } else if (charDef === CHARACTERS.glinda || charDef === CHARACTERS.nessa) {
+      // Tiara
+      const tGeo = new THREE.TorusGeometry(0.3, 0.04, 6, 16, Math.PI);
+      const tMat = new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.8, roughness: 0.2, emissive: 0xffd76a, emissiveIntensity: 0.2 });
+      const t = new THREE.Mesh(tGeo, tMat);
+      t.position.y = 1.95;
+      t.rotation.z = Math.PI;
+      g.add(t);
+      // Center jewel
+      const jGeo = new THREE.SphereGeometry(0.07, 8, 8);
+      const jMat = new THREE.MeshStandardMaterial({ color: 0xff9cd6, emissive: 0xff9cd6, emissiveIntensity: 0.3 });
+      const j = new THREE.Mesh(jGeo, jMat);
+      j.position.set(0, 2.0, 0.25);
+      g.add(j);
+    } else if (charDef === CHARACTERS.fiyero) {
+      // Crown
+      const cGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.18, 10);
+      const cMat = new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.8, roughness: 0.2 });
+      const c = new THREE.Mesh(cGeo, cMat);
+      c.position.y = 2.05;
+      g.add(c);
+    } else if (charDef === CHARACTERS.boq) {
+      // Top hat
+      const brimGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.06, 14);
+      const brimMat = new THREE.MeshStandardMaterial({ color: hat, roughness: 0.7 });
+      const brim = new THREE.Mesh(brimGeo, brimMat);
+      brim.position.y = 2.0;
+      g.add(brim);
+      const topGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.5, 14);
+      const top = new THREE.Mesh(topGeo, brimMat);
+      top.position.y = 2.28;
+      g.add(top);
+    }
+
+    // Arms (simple cylinders)
+    const armGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.7, 8);
+    const armMat = new THREE.MeshStandardMaterial({ color: skin });
+    const armL = new THREE.Mesh(armGeo, armMat);
+    armL.position.set(-0.55, 1.0, 0);
+    armL.castShadow = true;
+    g.add(armL);
+    const armR = armL.clone();
+    armR.position.set(0.55, 1.0, 0);
+    g.add(armR);
+    g.userData.armL = armL;
+    g.userData.armR = armR;
+
+    // Animation callback
+    g.userData.animate = (time, walking) => {
+      if (walking) {
+        const a = Math.sin(time * 10) * 0.6;
+        g.userData.armL.rotation.x = a;
+        g.userData.armR.rotation.x = -a;
+        g.position.y = Math.abs(Math.sin(time * 10)) * 0.08;
+      } else {
+        g.userData.armL.rotation.x *= 0.85;
+        g.userData.armR.rotation.x *= 0.85;
+        g.position.y += (0 - g.position.y) * 0.2;
+      }
+    };
+
+    return g;
+  }
+};
+
+/* =========================================================================
+   BUILDING BUILDER — each named builder places meshes in the given group
+   (group origin is the building's spot; build inside relative coords)
+   ========================================================================= */
+const BuildingBuilder = {
+  build(name, group, charDef) {
+    const fn = this[name];
+    if (fn) fn.call(this, group, charDef);
+    else this.defaultHouse(group);
+  },
+
+  // ============ SHARED PRIMITIVES ============
+  addTree(group, x, z, color = 0x2d5a2f, trunkColor = 0x5a3a1a, scale = 1) {
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12*scale, 0.15*scale, 0.8*scale, 8),
+      new THREE.MeshStandardMaterial({ color: trunkColor, roughness: 0.9 })
+    );
+    trunk.position.set(x, 0.4*scale, z);
+    trunk.castShadow = true;
+    group.add(trunk);
+    const leaves = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6*scale, 10, 10),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.8 })
+    );
+    leaves.position.set(x, 1.2*scale, z);
+    leaves.castShadow = true;
+    group.add(leaves);
+  },
+  addLantern(group, x, z, color = 0xffd76a) {
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, 1.4, 8),
+      new THREE.MeshStandardMaterial({ color: 0x333 })
+    );
+    post.position.set(x, 0.7, z);
+    group.add(post);
+    const lamp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.2, 10, 10),
+      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.8 })
+    );
+    lamp.position.set(x, 1.5, z);
+    group.add(lamp);
+    const light = new THREE.PointLight(color, 0.6, 5);
+    light.position.set(x, 1.5, z);
+    group.add(light);
+  },
+
+  // ============ SHIZ ============
+  shizArch(group) {
+    // Stone archway
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9e8c8c, roughness: 0.9 });
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3, 0.5), stoneMat);
+    l.position.set(-2, 1.5, 0); l.castShadow = true;
+    group.add(l);
+    const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3, 0.5), stoneMat);
+    r.position.set(2, 1.5, 0); r.castShadow = true;
+    group.add(r);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.6, 0.6), stoneMat);
+    top.position.set(0, 3.1, 0); top.castShadow = true;
+    group.add(top);
+    // Banner
+    const banner = new THREE.Mesh(new THREE.PlaneGeometry(3, 1), new THREE.MeshStandardMaterial({ color: 0x6a3a7a }));
+    banner.position.set(0, 2.2, 0.31);
+    group.add(banner);
+    this.addLantern(group, -2.2, 0.6, 0xb8a0ff);
+    this.addLantern(group, 2.2, 0.6, 0xb8a0ff);
+  },
+  shizPath(group) {
+    // Stone path tiles
+    const mat = new THREE.MeshStandardMaterial({ color: 0xc8b8d0, roughness: 0.9 });
+    for (let i = 0; i < 7; i++) {
+      const tile = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 1.2), mat);
+      tile.position.set(0, 0.05, i * 1.3 - 3.5);
+      tile.receiveShadow = true;
+      group.add(tile);
+    }
+    // Side lanterns
+    this.addLantern(group, -1.5, -1, 0xb8a0ff);
+    this.addLantern(group, 1.5, 1.5, 0xb8a0ff);
+  },
+  shizDorm(group) {
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x8a5a9a, roughness: 0.9 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x3a1a4a });
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(3, 2.5, 3), wallMat);
+    walls.position.y = 1.25;
+    walls.castShadow = true; walls.receiveShadow = true;
+    group.add(walls);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 1.2, 4), roofMat);
+    roof.position.y = 3.1;
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    group.add(roof);
+    // window
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.5 }));
+    w.position.set(0, 1.6, 1.51);
+    group.add(w);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.4), new THREE.MeshStandardMaterial({ color: 0x4a2a1a }));
+    door.position.set(0, 0.7, 1.51);
+    group.add(door);
+  },
+  shizStudy(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x5a3a2a, roughness: 0.9 });
+    // Desk
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2, 0.15, 1.2), mat);
+    desk.position.y = 0.8; desk.castShadow = true;
+    group.add(desk);
+    // Legs
+    for (let i = 0; i < 4; i++) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 0.1), mat);
+      leg.position.set((i%2?0.9:-0.9), 0.4, (i<2?0.5:-0.5));
+      group.add(leg);
+    }
+    // Books stack
+    const colors = [0x8a2a2a, 0x2a4a8a, 0x2a8a4a, 0x8a6a2a];
+    for (let i = 0; i < 4; i++) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.3), new THREE.MeshStandardMaterial({ color: colors[i] }));
+      b.position.set(-0.5, 0.88 + i*0.16, 0);
+      group.add(b);
+    }
+    // Candle
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xf5ecd6 }));
+    c.position.set(0.6, 1.0, 0);
+    group.add(c);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffae40 }));
+    flame.position.set(0.6, 1.2, 0);
+    group.add(flame);
+    const light = new THREE.PointLight(0xffae40, 0.6, 3);
+    light.position.set(0.6, 1.3, 0);
+    group.add(light);
+  },
+  shizGarden(group) {
+    this.addTree(group, -1.2, 0, 0xffb8e6, 0x5a3a1a, 0.9);
+    this.addTree(group, 1.2, 0, 0xffb8e6, 0x5a3a1a, 0.9);
+    this.addTree(group, 0, 1.2, 0xffb8e6, 0x5a3a1a, 0.9);
+    // Bench
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.15, 0.4), new THREE.MeshStandardMaterial({ color: 0x6a3a1a }));
+    bench.position.set(0, 0.45, -0.8);
+    group.add(bench);
+    for (let i = 0; i < 2; i++) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x6a3a1a }));
+      leg.position.set(i?0.7:-0.7, 0.2, -0.8);
+      group.add(leg);
+    }
+    // Flower specks
+    for (let i = 0; i < 10; i++) {
+      const fg = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), new THREE.MeshStandardMaterial({ color: [0xff9cd6,0xffb8e6,0xffffff][i%3], emissive: 0xff9cd6, emissiveIntensity: 0.3 }));
+      fg.position.set((Math.random()-0.5)*3, 0.15, (Math.random()-0.5)*3);
+      group.add(fg);
+    }
+  },
+  shizLecture(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x6a4a2a });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.5, 3), mat);
+    base.position.y = 1.25; base.castShadow = true; base.receiveShadow = true;
+    group.add(base);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.3, 3.3), new THREE.MeshStandardMaterial({ color: 0x3a2a1a }));
+    roof.position.y = 2.65; roof.castShadow = true;
+    group.add(roof);
+    // Columns
+    const colMat = new THREE.MeshStandardMaterial({ color: 0xd6c9a8 });
+    for (let i = -1; i <= 1; i += 2) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.5, 10), colMat);
+      col.position.set(i*1.5, 1.25, 1.6);
+      group.add(col);
+    }
+    // Big window
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.4 }));
+    w.position.set(0, 1.5, 1.51);
+    group.add(w);
+  },
+  shizBallroom(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xc8b0d8 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 3, 12), mat);
+    base.position.y = 1.5; base.castShadow = true;
+    group.add(base);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 8, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0x7a4a9a, metalness: 0.4, roughness: 0.3 }));
+    dome.position.y = 3;
+    group.add(dome);
+    // Spire with star
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 6), new THREE.MeshStandardMaterial({ color: 0xffd76a }));
+    spire.position.y = 4.4;
+    group.add(spire);
+    const star = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.8 }));
+    star.position.y = 4.9;
+    group.add(star);
+    const light = new THREE.PointLight(0xffd76a, 1, 8);
+    light.position.y = 3;
+    group.add(light);
+  },
+  shizLibrary(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x5a3a6a });
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 5, 10), mat);
+    tower.position.y = 2.5; tower.castShadow = true;
+    group.add(tower);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.5, 10), new THREE.MeshStandardMaterial({ color: 0x3a1a4a }));
+    roof.position.y = 5.75;
+    group.add(roof);
+    // Windows at levels
+    for (let i = 0; i < 3; i++) {
+      for (let a = 0; a < 4; a++) {
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.5), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.5 }));
+        const angle = (a / 4) * Math.PI * 2;
+        w.position.set(Math.cos(angle) * 1.21, 1.5 + i*1.2, Math.sin(angle) * 1.21);
+        w.rotation.y = angle + Math.PI/2;
+        group.add(w);
+      }
+    }
+  },
+  shizLab(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x3a5a4a });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 3), mat);
+    base.position.y = 1; base.castShadow = true;
+    group.add(base);
+    // Cauldron bubbling on top
+    const cauld = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 8, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.5, roughness: 0.4 }));
+    cauld.position.y = 2.4;
+    cauld.rotation.x = Math.PI;
+    group.add(cauld);
+    // Glowing potion
+    const potion = new THREE.Mesh(new THREE.CircleGeometry(0.7, 16), new THREE.MeshStandardMaterial({ color: 0x34c87a, emissive: 0x34c87a, emissiveIntensity: 0.7 }));
+    potion.position.y = 2.45;
+    potion.rotation.x = -Math.PI/2;
+    group.add(potion);
+    // Steam bubbles
+    for (let i = 0; i < 5; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), new THREE.MeshStandardMaterial({ color: 0xb6ffcf, transparent: true, opacity: 0.7 }));
+      b.position.set((Math.random()-0.5)*1, 3 + Math.random()*0.8, (Math.random()-0.5)*1);
+      group.add(b);
+    }
+    const light = new THREE.PointLight(0x34c87a, 1, 8);
+    light.position.y = 2.6;
+    group.add(light);
+  },
+  shizBell(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xc8b8d0 });
+    // Wider base
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3, 1.5, 3), mat);
+    base.position.y = 0.75; base.castShadow = true;
+    group.add(base);
+    // Tower
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(2, 5, 2), new THREE.MeshStandardMaterial({ color: 0xa898b0 }));
+    tower.position.y = 3.5; tower.castShadow = true;
+    group.add(tower);
+    // Open belfry
+    const belfry = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.3, 2.5), new THREE.MeshStandardMaterial({ color: 0x3a2a1a }));
+    belfry.position.y = 6.15;
+    group.add(belfry);
+    // Bell
+    const bell = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.7, 10, 1, true), new THREE.MeshStandardMaterial({ color: 0xd9a91c, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }));
+    bell.position.y = 6.5;
+    group.add(bell);
+    // Roof
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.5, 4), new THREE.MeshStandardMaterial({ color: 0x3a1a4a }));
+    roof.position.y = 7.5;
+    roof.rotation.y = Math.PI/4;
+    group.add(roof);
+    const light = new THREE.PointLight(0xffd76a, 1, 12);
+    light.position.y = 6.5;
+    group.add(light);
+  },
+
+  // ============ ELPHABA ESTATE ============
+  elphPath(group) {
+    // Mossy stones
+    for (let i = 0; i < 6; i++) {
+      const stone = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9 + Math.random()*0.3, 0.1, 0.8 + Math.random()*0.3),
+        new THREE.MeshStandardMaterial({ color: 0x5a7a4a, roughness: 0.9 })
+      );
+      stone.position.set((Math.random()-0.5)*0.5, 0.05, i*1.4 - 3.5);
+      stone.rotation.y = Math.random() * 0.5;
+      group.add(stone);
+    }
+    this.addTree(group, -1.8, 2, 0x2d6a3a);
+    this.addTree(group, 1.8, -1, 0x2d6a3a);
+  },
+  elphCottage(group) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2, 2.8), new THREE.MeshStandardMaterial({ color: 0x6a5a3a, roughness: 0.9 }));
+    wall.position.y = 1; wall.castShadow = true;
+    group.add(wall);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1.4, 4), new THREE.MeshStandardMaterial({ color: 0x3a5a3a }));
+    roof.position.y = 2.7; roof.rotation.y = Math.PI/4;
+    group.add(roof);
+    // Moss patches on roof
+    for (let i = 0; i < 4; i++) {
+      const moss = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), new THREE.MeshStandardMaterial({ color: 0x4a7a3a }));
+      moss.position.set((Math.random()-0.5)*1.5, 2.5 + Math.random()*0.5, (Math.random()-0.5)*1.5);
+      moss.scale.y = 0.3;
+      group.add(moss);
+    }
+    // Window w/ warm glow
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshStandardMaterial({ color: 0xffb84a, emissive: 0xffb84a, emissiveIntensity: 0.6 }));
+    w.position.set(0, 1.2, 1.41);
+    group.add(w);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.3), new THREE.MeshStandardMaterial({ color: 0x3a1a0a }));
+    door.position.set(-0.8, 0.65, 1.41);
+    group.add(door);
+  },
+  elphHerbs(group) {
+    // Raised bed
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.3, 1.8), new THREE.MeshStandardMaterial({ color: 0x5a3a1a }));
+    bed.position.y = 0.15; bed.castShadow = true;
+    group.add(bed);
+    // Dirt
+    const dirt = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.1, 1.6), new THREE.MeshStandardMaterial({ color: 0x2a1a0a }));
+    dirt.position.y = 0.35;
+    group.add(dirt);
+    // Herb sprouts
+    const colors = [0x4a9a4a, 0x6aaa4a, 0x3a8a5a, 0xb0d060, 0x5a9a3a];
+    for (let i = 0; i < 12; i++) {
+      const h = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.4, 6), new THREE.MeshStandardMaterial({ color: colors[i%5] }));
+      h.position.set(-1 + (i%4)*0.6, 0.6, -0.7 + Math.floor(i/4)*0.5);
+      group.add(h);
+    }
+  },
+  elphBroom(group) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2, 1.8), new THREE.MeshStandardMaterial({ color: 0x4a3a2a }));
+    wall.position.y = 1;
+    group.add(wall);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.9, 4), new THREE.MeshStandardMaterial({ color: 0x2a2a1a }));
+    roof.position.y = 2.45; roof.rotation.y = Math.PI/4;
+    group.add(roof);
+    // Broom leaning
+    const broomStick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x5a3a1a }));
+    broomStick.position.set(0.9, 0.9, 0.9);
+    broomStick.rotation.z = 0.3;
+    group.add(broomStick);
+    const bristles = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.4, 8), new THREE.MeshStandardMaterial({ color: 0xb09060 }));
+    bristles.position.set(1.3, 0.3, 0.9);
+    bristles.rotation.z = -Math.PI/2 + 0.3;
+    group.add(bristles);
+  },
+  elphPotion(group) {
+    const table = new THREE.Mesh(new THREE.BoxGeometry(2, 0.15, 1.2), new THREE.MeshStandardMaterial({ color: 0x3a2a1a }));
+    table.position.y = 0.9;
+    group.add(table);
+    for (let i = 0; i < 4; i++) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.08), new THREE.MeshStandardMaterial({ color: 0x3a2a1a }));
+      leg.position.set((i%2?0.9:-0.9), 0.45, (i<2?0.5:-0.5));
+      group.add(leg);
+    }
+    // Colorful potion bottles
+    const colors = [0x4ab848, 0xd04a4a, 0x4a6ad0, 0xd0a84a, 0xb84ad0];
+    for (let i = 0; i < 5; i++) {
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshStandardMaterial({ color: colors[i], emissive: colors[i], emissiveIntensity: 0.4 }));
+      body.position.set(-0.8 + i*0.4, 1.1, 0);
+      group.add(body);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 6), new THREE.MeshStandardMaterial({ color: 0xcccccc }));
+      neck.position.set(-0.8 + i*0.4, 1.32, 0);
+      group.add(neck);
+    }
+    const light = new THREE.PointLight(0x4ab848, 0.5, 4);
+    light.position.y = 1.5;
+    group.add(light);
+  },
+  elphRaven(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x2a2a2a });
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1, 3.5, 10), mat);
+    tower.position.y = 1.75; tower.castShadow = true;
+    group.add(tower);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.2, 10), new THREE.MeshStandardMaterial({ color: 0x1a1a1a }));
+    roof.position.y = 4.1;
+    group.add(roof);
+    // Perch holes
+    for (let a = 0; a < 4; a++) {
+      const angle = (a / 4) * Math.PI * 2;
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.2, 12), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+      hole.position.set(Math.cos(angle) * 0.81, 2.5, Math.sin(angle) * 0.81);
+      hole.rotation.y = angle + Math.PI/2;
+      group.add(hole);
+    }
+    // Raven on top
+    const bird = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a1a }));
+    bird.position.y = 4.8;
+    bird.scale.set(1, 1, 1.5);
+    group.add(bird);
+  },
+  elphPond(group) {
+    // Water
+    const water = new THREE.Mesh(new THREE.CircleGeometry(1.8, 32), new THREE.MeshStandardMaterial({ color: 0x4a80c0, transparent: true, opacity: 0.85, emissive: 0x2a5080, emissiveIntensity: 0.3 }));
+    water.rotation.x = -Math.PI/2;
+    water.position.y = 0.05;
+    group.add(water);
+    // Rocks around
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x5a5a6a });
+    for (let i = 0; i < 10; i++) {
+      const a = (i/10) * Math.PI * 2;
+      const r = new THREE.Mesh(new THREE.SphereGeometry(0.3 + Math.random()*0.2, 8, 8), rockMat);
+      r.position.set(Math.cos(a) * 2, 0.15, Math.sin(a) * 2);
+      r.scale.y = 0.6;
+      group.add(r);
+    }
+    // Moon reflection (sphere floating over)
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 12), new THREE.MeshStandardMaterial({ color: 0xffffdd, emissive: 0xffffdd, emissiveIntensity: 0.9 }));
+    moon.position.set(0, 1, 0);
+    group.add(moon);
+    const light = new THREE.PointLight(0xe0e0ff, 0.6, 6);
+    light.position.set(0, 1, 0);
+    group.add(light);
+  },
+  elphCrystal(group) {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, 0.6, 10), new THREE.MeshStandardMaterial({ color: 0x3a2a5a }));
+    base.position.y = 0.3;
+    group.add(base);
+    // Crystal cluster
+    const colors = [0xb080ff, 0x80d0ff, 0xff80d0];
+    for (let i = 0; i < 7; i++) {
+      const h = 0.6 + Math.random() * 1.2;
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.2, h, 6), new THREE.MeshStandardMaterial({ color: colors[i%3], emissive: colors[i%3], emissiveIntensity: 0.5, transparent: true, opacity: 0.8 }));
+      const a = (i/7) * Math.PI * 2;
+      c.position.set(Math.cos(a) * 0.6, 0.6 + h/2, Math.sin(a) * 0.6);
+      c.rotation.x = (Math.random()-0.5) * 0.3;
+      c.rotation.z = (Math.random()-0.5) * 0.3;
+      group.add(c);
+    }
+    // Center big crystal
+    const big = new THREE.Mesh(new THREE.ConeGeometry(0.4, 2.5, 6), new THREE.MeshStandardMaterial({ color: 0xd080ff, emissive: 0xd080ff, emissiveIntensity: 0.5, transparent: true, opacity: 0.8 }));
+    big.position.y = 1.85;
+    group.add(big);
+    const light = new THREE.PointLight(0xd080ff, 1, 10);
+    light.position.y = 2;
+    group.add(light);
+  },
+  elphPeak(group) {
+    // Rocky mountain
+    const mat = new THREE.MeshStandardMaterial({ color: 0x6a5a7a });
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(2, 4, 6), mat);
+    peak.position.y = 2; peak.castShadow = true;
+    group.add(peak);
+    const peak2 = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.8, 6), new THREE.MeshStandardMaterial({ color: 0x7a6a8a }));
+    peak2.position.set(1.2, 1.4, 0.3);
+    group.add(peak2);
+    // Snow cap
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    cap.position.y = 3.5;
+    group.add(cap);
+    // Broom silhouette flying above
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), new THREE.MeshStandardMaterial({ color: 0x3a1a0a }));
+    stick.position.set(0, 5, 0);
+    stick.rotation.z = Math.PI/2;
+    group.add(stick);
+    const light = new THREE.PointLight(0x34c87a, 1, 8);
+    light.position.set(0, 5, 0);
+    group.add(light);
+  },
+  elphFortress(group) {
+    const stone = new THREE.MeshStandardMaterial({ color: 0x3a3a4a });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 4), stone);
+    base.position.y = 1.5; base.castShadow = true;
+    group.add(base);
+    // Towers at corners
+    for (let i = 0; i < 4; i++) {
+      const tx = (i%2?1:-1) * 2;
+      const tz = (i<2?1:-1) * 2;
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 4.5, 8), stone);
+      tower.position.set(tx, 2.25, tz);
+      tower.castShadow = true;
+      group.add(tower);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.65, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a2a }));
+      cone.position.set(tx, 4.95, tz);
+      group.add(cone);
+    }
+    // Central spire
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(1, 2.5, 6), new THREE.MeshStandardMaterial({ color: 0x2a2a3a }));
+    spire.position.y = 4.25;
+    group.add(spire);
+    // Green glow
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshStandardMaterial({ color: 0x34c87a, emissive: 0x34c87a, emissiveIntensity: 1 }));
+    orb.position.y = 6;
+    group.add(orb);
+    const light = new THREE.PointLight(0x34c87a, 1.5, 14);
+    light.position.y = 6;
+    group.add(light);
+  },
+
+  // ============ GLINDA'S PALACE ============
+  glindaPath(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xf7b5d8, roughness: 0.8 });
+    for (let i = 0; i < 7; i++) {
+      const tile = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 16), mat);
+      tile.position.set(0, 0.05, i*1.3 - 3.5);
+      group.add(tile);
+    }
+    // Pink petals along sides
+    for (let i = 0; i < 20; i++) {
+      const p = new THREE.Mesh(new THREE.CircleGeometry(0.1 + Math.random()*0.08, 5), new THREE.MeshStandardMaterial({ color: 0xff9cd6, side: THREE.DoubleSide }));
+      p.position.set((Math.random() > 0.5 ? 1.2 : -1.2) + (Math.random()-0.5)*0.5, 0.06, (Math.random()-0.5)*8);
+      p.rotation.x = -Math.PI/2;
+      group.add(p);
+    }
+  },
+  glindaBoudoir(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xff9cd6 });
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 2.8), mat);
+    wall.position.y = 1.1; wall.castShadow = true;
+    group.add(wall);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0xc03e8f }));
+    roof.position.y = 2.8;
+    group.add(roof);
+    // Vanity mirror
+    const mirror = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.1), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe8f2, emissiveIntensity: 0.5, metalness: 0.7 }));
+    mirror.position.set(0, 1.4, 1.41);
+    group.add(mirror);
+    // Frame
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.7 });
+    const frameT = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 0.05), frameMat);
+    frameT.position.set(0, 1.95, 1.42); group.add(frameT);
+    const frameB = frameT.clone(); frameB.position.y = 0.85; group.add(frameB);
+    const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.2, 0.05), frameMat);
+    frameL.position.set(-0.45, 1.4, 1.42); group.add(frameL);
+    const frameR = frameL.clone(); frameR.position.x = 0.45; group.add(frameR);
+  },
+  glindaTiara(group) {
+    // Display stands
+    const mat = new THREE.MeshStandardMaterial({ color: 0xff9cd6 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.3, 1.8), mat);
+    base.position.y = 0.15;
+    group.add(base);
+    for (let i = 0; i < 3; i++) {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 8), mat);
+      pillar.position.set(-0.8 + i*0.8, 0.8, 0);
+      group.add(pillar);
+      // Tiara
+      const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.04, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.8, emissive: 0xffd76a, emissiveIntensity: 0.3 }));
+      tiara.position.set(-0.8 + i*0.8, 1.4, 0);
+      tiara.rotation.z = Math.PI;
+      group.add(tiara);
+      const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: [0xff9cd6, 0xd080ff, 0x80d0ff][i], emissive: [0xff9cd6, 0xd080ff, 0x80d0ff][i], emissiveIntensity: 0.5 }));
+      jewel.position.set(-0.8 + i*0.8, 1.42, 0.2);
+      group.add(jewel);
+    }
+    // Glass case
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.8, 1.5), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.15 }));
+    glass.position.y = 1.2;
+    group.add(glass);
+  },
+  glindaDress(group) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(3, 2.8, 2), new THREE.MeshStandardMaterial({ color: 0xffc0e0 }));
+    wall.position.y = 1.4;
+    group.add(wall);
+    // Dress forms (mannequins with pink cones)
+    const colors = [0xff9cd6, 0xffffff, 0xd080ff];
+    for (let i = 0; i < 3; i++) {
+      const form = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.5, 12), new THREE.MeshStandardMaterial({ color: colors[i], emissive: colors[i], emissiveIntensity: 0.1 }));
+      form.position.set(-1 + i*1, 0.75, 1.2);
+      group.add(form);
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf0d0a0 }));
+      head.position.set(-1 + i*1, 1.75, 1.2);
+      group.add(head);
+    }
+  },
+  glindaCandy(group) {
+    // Lollipop flowers
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a9a4a });
+    const colors = [0xff9cd6, 0xff4a8a, 0xffd76a, 0xd080ff, 0xffffff];
+    for (let i = 0; i < 8; i++) {
+      const x = (Math.random()-0.5) * 3;
+      const z = (Math.random()-0.5) * 3;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), stemMat);
+      stem.position.set(x, 0.5, z);
+      group.add(stem);
+      const flower = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), new THREE.MeshStandardMaterial({ color: colors[i%5], emissive: colors[i%5], emissiveIntensity: 0.3 }));
+      flower.position.set(x, 1.1, z);
+      group.add(flower);
+    }
+  },
+  glindaFountain(group) {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.5, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.2 }));
+    base.position.y = 0.25;
+    group.add(base);
+    // Water
+    const water = new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), new THREE.MeshStandardMaterial({ color: 0xff9cd6, transparent: true, opacity: 0.7, emissive: 0xff9cd6, emissiveIntensity: 0.3 }));
+    water.position.y = 0.5; water.rotation.x = -Math.PI/2;
+    group.add(water);
+    // Tiered center
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.4, 1.5, 10), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.6 }));
+    pillar.position.y = 1.25;
+    group.add(pillar);
+    // Top bowl
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.3, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    bowl.position.y = 2.1;
+    group.add(bowl);
+    // Bubbles rising
+    for (let i = 0; i < 8; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.15 + Math.random()*0.1, 10, 10), new THREE.MeshStandardMaterial({ color: 0xff9cd6, transparent: true, opacity: 0.5 }));
+      b.position.set((Math.random()-0.5)*0.8, 2.5 + i*0.3, (Math.random()-0.5)*0.8);
+      group.add(b);
+    }
+    const light = new THREE.PointLight(0xff9cd6, 1, 8);
+    light.position.y = 2;
+    group.add(light);
+  },
+  glindaParlor(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffb8e0 });
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(3.5, 3, 3), mat);
+    wall.position.y = 1.5;
+    group.add(wall);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.3, 3.3), new THREE.MeshStandardMaterial({ color: 0xc03e8f }));
+    roof.position.y = 3.15;
+    group.add(roof);
+    // Heart window
+    for (let i = -1; i <= 1; i += 2) {
+      const h = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xff4a7a, emissive: 0xff4a7a, emissiveIntensity: 0.4 }));
+      h.position.set(i*0.8, 2, 1.51);
+      group.add(h);
+    }
+    // Popular sign (use emoji or star)
+    const star = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.5 }));
+    star.position.set(0, 3.6, 0);
+    group.add(star);
+  },
+  glindaBallroom(group) {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 3, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.3 }));
+    base.position.y = 1.5;
+    group.add(base);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xff9cd6, metalness: 0.3, emissive: 0xff9cd6, emissiveIntensity: 0.2 }));
+    dome.position.y = 3;
+    group.add(dome);
+    // Chandelier
+    const c = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.8 }));
+    c.position.y = 2.5;
+    group.add(c);
+    // Diamonds dangling
+    for (let i = 0; i < 8; i++) {
+      const a = (i/8) * Math.PI * 2;
+      const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.5 }));
+      d.position.set(Math.cos(a) * 0.5, 2.2, Math.sin(a) * 0.5);
+      group.add(d);
+    }
+    const light = new THREE.PointLight(0xffd76a, 1.5, 12);
+    light.position.y = 2.5;
+    group.add(light);
+  },
+  glindaWands(group) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(3, 2.8, 2), new THREE.MeshStandardMaterial({ color: 0xff9cd6 }));
+    wall.position.y = 1.4;
+    group.add(wall);
+    // Wand display
+    const colors = [0xffd76a, 0xff9cd6, 0xd080ff, 0xb0ffb0, 0xffb84a];
+    for (let i = 0; i < 5; i++) {
+      const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), new THREE.MeshStandardMaterial({ color: 0xf5ecd6 }));
+      wand.position.set(-1 + i*0.5, 1.5, 1.1);
+      group.add(wand);
+      // Star tip
+      const star = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshStandardMaterial({ color: colors[i], emissive: colors[i], emissiveIntensity: 0.8 }));
+      star.position.set(-1 + i*0.5, 2.05, 1.1);
+      group.add(star);
+    }
+  },
+  glindaTower(group) {
+    // Main spire
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 2.5, 16), new THREE.MeshStandardMaterial({ color: 0xffc8e6 }));
+    base.position.y = 1.25; base.castShadow = true;
+    group.add(base);
+    const mid = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, 2.5, 16), new THREE.MeshStandardMaterial({ color: 0xff9cd6 }));
+    mid.position.y = 3.75;
+    group.add(mid);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 2, 16), new THREE.MeshStandardMaterial({ color: 0xff4a8a }));
+    top.position.y = 6;
+    group.add(top);
+    // Dome
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xc03e8f, metalness: 0.4 }));
+    dome.position.y = 7;
+    group.add(dome);
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.5, 10), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.7 }));
+    spire.position.y = 8.25;
+    group.add(spire);
+    // Glowing bubble on top
+    const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshStandardMaterial({ color: 0xff9cd6, transparent: true, opacity: 0.7, emissive: 0xff9cd6, emissiveIntensity: 1 }));
+    bubble.position.y = 9.3;
+    group.add(bubble);
+    const light = new THREE.PointLight(0xff9cd6, 2, 16);
+    light.position.y = 9;
+    group.add(light);
+  },
+
+  // ============ EMERALD CITY ============
+  emCityGate(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x34c87a, metalness: 0.3 });
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4, 0.8), mat);
+    l.position.set(-2, 2, 0);
+    group.add(l);
+    const r = l.clone(); r.position.x = 2;
+    group.add(r);
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2, 0.35, 10, 12, Math.PI), mat);
+    arch.position.set(0, 4, 0);
+    arch.rotation.x = Math.PI/2;
+    group.add(arch);
+    // Emerald gems on pillars
+    for (let i = 0; i < 4; i++) {
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), new THREE.MeshStandardMaterial({ color: 0x80ffa0, emissive: 0x80ffa0, emissiveIntensity: 0.8 }));
+      gem.position.set((i%2?2:-2), 1 + Math.floor(i/2)*1.5, 0.5);
+      group.add(gem);
+    }
+  },
+  emCityPath(group) {
+    // Yellow brick
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xd99a1c, emissiveIntensity: 0.1 });
+    for (let i = 0; i < 8; i++) {
+      for (let j = -1; j <= 1; j++) {
+        const brick = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.9), mat);
+        brick.position.set(j*0.7, 0.05, i*1.1 - 4);
+        group.add(brick);
+      }
+    }
+  },
+  emCityMarket(group) {
+    // Market stall
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x5a3a1a });
+    for (let i = 0; i < 4; i++) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2, 8), postMat);
+      post.position.set((i%2?1.3:-1.3), 1, (i<2?0.8:-0.8));
+      group.add(post);
+    }
+    // Striped awning
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 2), new THREE.MeshStandardMaterial({ color: 0x34c87a }));
+    awning.position.y = 2.1;
+    group.add(awning);
+    // Produce
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 1.6), new THREE.MeshStandardMaterial({ color: 0xd6c9a8 }));
+    counter.position.y = 0.8;
+    group.add(counter);
+    // Green produce balls
+    const colors = [0x80ff80, 0x4ab848, 0xa0d060, 0x60b048];
+    for (let i = 0; i < 6; i++) {
+      const veg = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), new THREE.MeshStandardMaterial({ color: colors[i%4] }));
+      veg.position.set(-1 + (i%3)*1, 1.2, -0.4 + Math.floor(i/3)*0.8);
+      group.add(veg);
+    }
+  },
+  emCityBakery(group) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.5, 2.8), new THREE.MeshStandardMaterial({ color: 0xd7a866 }));
+    wall.position.y = 1.25;
+    group.add(wall);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 1.2, 4), new THREE.MeshStandardMaterial({ color: 0x8a5a2a }));
+    roof.position.y = 3.1; roof.rotation.y = Math.PI/4;
+    group.add(roof);
+    // Cupcake on top
+    const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.3, 0.4, 12), new THREE.MeshStandardMaterial({ color: 0xd07ac0 }));
+    bottom.position.y = 3.9;
+    group.add(bottom);
+    const frosting = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 14), new THREE.MeshStandardMaterial({ color: 0xffd7e6 }));
+    frosting.position.y = 4.4;
+    group.add(frosting);
+    // Sprinkles (gem colors)
+    for (let i = 0; i < 6; i++) {
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), new THREE.MeshStandardMaterial({ color: [0x80ffa0, 0xff9cd6, 0xffd76a][i%3], emissive: [0x80ffa0, 0xff9cd6, 0xffd76a][i%3], emissiveIntensity: 0.5 }));
+      gem.position.set((Math.random()-0.5)*0.7, 4.4 + Math.random()*0.3, (Math.random()-0.5)*0.7);
+      group.add(gem);
+    }
+    // Warm window
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.7), new THREE.MeshStandardMaterial({ color: 0xffc8a0, emissive: 0xffc8a0, emissiveIntensity: 0.6 }));
+    w.position.set(0, 1.3, 1.41);
+    group.add(w);
+  },
+  emCityOpera(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x34c87a, metalness: 0.2 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 3.5), mat);
+    base.position.y = 1.5;
+    group.add(base);
+    // Columns
+    for (let i = 0; i < 4; i++) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 3, 12), new THREE.MeshStandardMaterial({ color: 0xa0e8c0 }));
+      col.position.set(-1.5 + i*1, 1.5, 1.9);
+      group.add(col);
+    }
+    // Pediment
+    const ped = new THREE.Mesh(new THREE.ConeGeometry(2.2, 0.8, 3), new THREE.MeshStandardMaterial({ color: 0xa0e8c0 }));
+    ped.position.set(0, 3.5, 1.9);
+    ped.rotation.y = Math.PI/2;
+    ped.scale.z = 0.2;
+    group.add(ped);
+    const light = new THREE.PointLight(0x80ffa0, 1, 8);
+    light.position.y = 3;
+    group.add(light);
+  },
+  emCityHotel(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xd04050, metalness: 0.3, emissive: 0xb02030, emissiveIntensity: 0.1 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3, 5, 2.5), mat);
+    base.position.y = 2.5;
+    group.add(base);
+    // Windows grid
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.55), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.6 }));
+        w.position.set(-0.9 + j*0.9, 1.3 + i*1.3, 1.26);
+        group.add(w);
+      }
+    }
+    // Ruby on top
+    const ruby = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), new THREE.MeshStandardMaterial({ color: 0xff4060, emissive: 0xff4060, emissiveIntensity: 0.9 }));
+    ruby.position.y = 5.4;
+    group.add(ruby);
+    const light = new THREE.PointLight(0xff4060, 1, 10);
+    light.position.y = 5.4;
+    group.add(light);
+  },
+  emCityFerris(group) {
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d4, metalness: 0.7 });
+    // Main wheel frame
+    const wheelOuter = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.15, 6, 24), frameMat);
+    wheelOuter.position.y = 2.8;
+    wheelOuter.rotation.y = Math.PI/2;
+    group.add(wheelOuter);
+    // Spokes
+    for (let i = 0; i < 8; i++) {
+      const angle = (i/8) * Math.PI * 2;
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.4, 0.08), frameMat);
+      spoke.position.y = 2.8;
+      spoke.rotation.x = angle;
+      group.add(spoke);
+      // Gondola at outer tip
+      const g = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 10), new THREE.MeshStandardMaterial({ color: [0x34c87a, 0xff9cd6, 0xffd76a, 0xd080ff][i%4], emissive: [0x34c87a, 0xff9cd6, 0xffd76a, 0xd080ff][i%4], emissiveIntensity: 0.4 }));
+      g.position.y = 2.8 + Math.sin(angle) * 2.2;
+      g.position.z = Math.cos(angle) * 2.2;
+      group.add(g);
+    }
+    // Support
+    const supL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3, 8), frameMat);
+    supL.position.set(-0.5, 1.4, 0);
+    group.add(supL);
+    const supR = supL.clone(); supR.position.x = 0.5;
+    group.add(supR);
+  },
+  emCityMuseum(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x2a8a4a, metalness: 0.4 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 3.5), mat);
+    base.position.y = 1.5;
+    group.add(base);
+    // Dome
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 12, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.5, emissive: 0xffd76a, emissiveIntensity: 0.2 }));
+    dome.position.y = 3;
+    group.add(dome);
+    // Top hat artifact (for the Wizard)
+    const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 14), new THREE.MeshStandardMaterial({ color: 0x1a1a1a }));
+    hatBrim.position.y = 4.7;
+    group.add(hatBrim);
+    const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.9, 14), new THREE.MeshStandardMaterial({ color: 0x1a1a1a }));
+    hatTop.position.y = 5.2;
+    group.add(hatTop);
+  },
+  emCityCathedral(group) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0x0c7040 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3.5, 5, 4), mat);
+    base.position.y = 2.5;
+    group.add(base);
+    // Twin towers
+    for (let i = -1; i <= 1; i += 2) {
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(1.2, 7, 1.2), new THREE.MeshStandardMaterial({ color: 0x0a6036 }));
+      tower.position.set(i*2, 3.5, 1);
+      group.add(tower);
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0x34c87a, metalness: 0.3 }));
+      spire.position.set(i*2, 7.9, 1);
+      group.add(spire);
+    }
+    // Rose window
+    const rose = new THREE.Mesh(new THREE.CircleGeometry(0.6, 16), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.7 }));
+    rose.position.set(0, 3.5, 2.01);
+    group.add(rose);
+    // Big front door
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2), new THREE.MeshStandardMaterial({ color: 0x3a2a1a }));
+    door.position.set(0, 1, 2.01);
+    group.add(door);
+    // Main spire
+    const mainSpire = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2, 6), new THREE.MeshStandardMaterial({ color: 0x34c87a, metalness: 0.3, emissive: 0x34c87a, emissiveIntensity: 0.2 }));
+    mainSpire.position.y = 6;
+    group.add(mainSpire);
+    const light = new THREE.PointLight(0x80ffa0, 1, 14);
+    light.position.y = 6;
+    group.add(light);
+  },
+  emCityPalace(group) {
+    // The big finale — Emerald palace
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x1a9050, metalness: 0.4, emissive: 0x0a6030, emissiveIntensity: 0.2 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3, 3, 12), baseMat);
+    base.position.y = 1.5; base.castShadow = true;
+    group.add(base);
+    const mid = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.3, 3, 12), baseMat);
+    mid.position.y = 4.5;
+    group.add(mid);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.7, 2.5, 12), baseMat);
+    top.position.y = 7.25;
+    group.add(top);
+    // Dome
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 12, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.7, emissive: 0xffd76a, emissiveIntensity: 0.4 }));
+    dome.position.y = 8.5;
+    group.add(dome);
+    // Grand spire
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.3, 3, 10), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.7 }));
+    spire.position.y = 11;
+    group.add(spire);
+    // Huge emerald on top
+    const emerald = new THREE.Mesh(new THREE.OctahedronGeometry(0.7, 0), new THREE.MeshStandardMaterial({ color: 0x80ffa0, metalness: 0.2, emissive: 0x80ffa0, emissiveIntensity: 0.9, transparent: true, opacity: 0.85 }));
+    emerald.position.y = 12.8;
+    group.add(emerald);
+    // Corner spires
+    for (let i = 0; i < 6; i++) {
+      const a = (i/6) * Math.PI * 2;
+      const cornerSpire = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.5, 8), new THREE.MeshStandardMaterial({ color: 0x34c87a, metalness: 0.4 }));
+      cornerSpire.position.set(Math.cos(a)*2.8, 3.5, Math.sin(a)*2.8);
+      group.add(cornerSpire);
+    }
+    // Windows rings
+    for (let i = 0; i < 3; i++) {
+      for (let a = 0; a < 6; a++) {
+        const angle = (a/6) * Math.PI * 2;
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.7), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.7 }));
+        w.position.set(Math.cos(angle) * [2.5, 1.9, 1.3][i], [1.5, 4.5, 7.25][i], Math.sin(angle) * [2.5, 1.9, 1.3][i]);
+        w.rotation.y = angle + Math.PI/2;
+        group.add(w);
+      }
+    }
+    const light = new THREE.PointLight(0x80ffa0, 3, 20);
+    light.position.y = 13;
+    group.add(light);
+  },
+
+  // ============ FALLBACK ============
+  defaultHouse(group) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0xaaaaaa }));
+    wall.position.y = 1;
+    group.add(wall);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1, 4), new THREE.MeshStandardMaterial({ color: 0x884444 }));
+    roof.position.y = 2.5; roof.rotation.y = Math.PI/4;
+    group.add(roof);
+  }
+};
+
+/* =========================================================================
+   INPUT — virtual joystick + camera drag
+   ========================================================================= */
+const Input = {
+  mx: 0, mz: 0,
+  joyActive: false, joyTouchId: null,
+  camTouchId: null, camLastX: 0,
+  keys: { w: false, a: false, s: false, d: false },
+
+  // Combined movement vector: joystick wins when active, otherwise WASD
+  getMoveVector() {
+    if (this.joyActive && (Math.abs(this.mx) > 0.05 || Math.abs(this.mz) > 0.05)) {
+      return { x: this.mx, z: this.mz };
+    }
+    let kx = 0, kz = 0;
+    if (this.keys.w) kz -= 1;
+    if (this.keys.s) kz += 1;
+    if (this.keys.a) kx -= 1;
+    if (this.keys.d) kx += 1;
+    const mag = Math.sqrt(kx*kx + kz*kz);
+    if (mag > 0) { kx /= mag; kz /= mag; }
+    return { x: kx, z: kz };
+  },
+
+  init() {
+    const joy = $('joystick');
+    const knob = $('joystick-knob');
+
+    // Keyboard WASD + arrow keys
+    const keyMap = {
+      'w': 'w', 'W': 'w', 'ArrowUp': 'w',
+      'a': 'a', 'A': 'a', 'ArrowLeft': 'a',
+      's': 's', 'S': 's', 'ArrowDown': 's',
+      'd': 'd', 'D': 'd', 'ArrowRight': 'd'
+    };
+    window.addEventListener('keydown', (e) => {
+      const k = keyMap[e.key];
+      if (k) { this.keys[k] = true; e.preventDefault(); }
+    });
+    window.addEventListener('keyup', (e) => {
+      const k = keyMap[e.key];
+      if (k) { this.keys[k] = false; e.preventDefault(); }
+    });
+    // Reset keys when window loses focus (prevents stuck keys)
+    window.addEventListener('blur', () => {
+      this.keys.w = this.keys.a = this.keys.s = this.keys.d = false;
+    });
+    const center = { x: 0, y: 0 };
+    const computeCenter = () => {
+      const rect = joy.getBoundingClientRect();
+      center.x = rect.left + rect.width/2;
+      center.y = rect.top + rect.height/2;
+    };
+
+    const onJoyStart = (e) => {
+      const t = e.changedTouches ? e.changedTouches[0] : e;
+      this.joyTouchId = e.changedTouches ? t.identifier : 'mouse';
+      this.joyActive = true;
+      computeCenter();
+      onJoyMove(e);
+      e.preventDefault();
+    };
+    const onJoyMove = (e) => {
+      if (!this.joyActive) return;
+      let t;
+      if (e.changedTouches) {
+        t = Array.from(e.touches).find(tc => tc.identifier === this.joyTouchId);
+        if (!t) return;
+      } else {
+        t = e;
+      }
+      const dx = t.clientX - center.x;
+      const dy = t.clientY - center.y;
+      const rad = 50;
+      const mag = Math.min(rad, Math.sqrt(dx*dx + dy*dy));
+      const ang = Math.atan2(dy, dx);
+      const kx = Math.cos(ang) * mag;
+      const ky = Math.sin(ang) * mag;
+      knob.style.transform = `translate(${kx}px, ${ky}px)`;
+      this.mx = (kx / rad);
+      this.mz = (ky / rad);
+      e.preventDefault();
+    };
+    const onJoyEnd = (e) => {
+      if (e.changedTouches) {
+        const ended = Array.from(e.changedTouches).some(tc => tc.identifier === this.joyTouchId);
+        if (!ended) return;
+      }
+      this.joyActive = false; this.joyTouchId = null;
+      knob.style.transform = 'translate(0,0)';
+      this.mx = 0; this.mz = 0;
+    };
+    joy.addEventListener('touchstart', onJoyStart, { passive: false });
+    joy.addEventListener('touchmove', onJoyMove, { passive: false });
+    joy.addEventListener('touchend', onJoyEnd);
+    joy.addEventListener('touchcancel', onJoyEnd);
+    joy.addEventListener('mousedown', onJoyStart);
+    window.addEventListener('mousemove', onJoyMove);
+    window.addEventListener('mouseup', onJoyEnd);
+
+    // Camera drag (anywhere not on joystick / UI)
+    const canvas = $('game-canvas');
+    const onCamStart = (e) => {
+      const t = e.changedTouches ? e.changedTouches[0] : e;
+      // ignore if touching UI
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      if (el && (el.closest('#joystick') || el.closest('.hud-top') || el.closest('#collect-btn'))) return;
+      this.camTouchId = e.changedTouches ? t.identifier : 'mouse';
+      this.camLastX = t.clientX;
+    };
+    const onCamMove = (e) => {
+      if (this.camTouchId === null) return;
+      let t;
+      if (e.changedTouches) {
+        t = Array.from(e.touches).find(tc => tc.identifier === this.camTouchId);
+        if (!t) return;
+      } else {
+        t = e;
+      }
+      const dx = t.clientX - this.camLastX;
+      this.camLastX = t.clientX;
+      Scene3D.cameraAngle -= dx * 0.006;
+    };
+    const onCamEnd = (e) => {
+      if (e.changedTouches) {
+        const ended = Array.from(e.changedTouches).some(tc => tc.identifier === this.camTouchId);
+        if (!ended) return;
+      }
+      this.camTouchId = null;
+    };
+    canvas.addEventListener('touchstart', onCamStart, { passive: false });
+    canvas.addEventListener('touchmove', onCamMove, { passive: false });
+    canvas.addEventListener('touchend', onCamEnd);
+    canvas.addEventListener('touchcancel', onCamEnd);
+    canvas.addEventListener('mousedown', onCamStart);
+    window.addEventListener('mousemove', (e) => { if (this.camTouchId === 'mouse') onCamMove(e); });
+    window.addEventListener('mouseup', (e) => { if (this.camTouchId === 'mouse') this.camTouchId = null; });
+  }
+};
+
+/* =========================================================================
+   GAME CONTROLLER
+   ========================================================================= */
+const Game = {
+  _loopRunning: false,
+  _lastPurchase: 0, // debounce accidental double-triggers
+  init() {
+    const saved = load();
+    if (saved && saved.character) {
+      state = Object.assign(state, saved);
+      if (!state.worlds) state.worlds = {};
+      $('continue-btn').style.display = 'inline-block';
+    }
+    // Wire up all data-action buttons (works when opened as a local file on iPad,
+    // where inline onclick attributes are blocked by Safari security)
+    const actions = {
+      start:                  () => this.start(),
+      continueGame:           () => this.continueGame(),
+      showTitle:              () => this.showTitle(),
+      confirmCharacter:       () => this.confirmCharacter(),
+      showCharacter:          () => this.showCharacter(),
+      showSettings:           () => this.showSettings(),
+      collectMail:            () => this.collectMail(),
+      showHowTo:              () => this.showHowTo(),
+      closeHowTo:             () => this.closeHowTo(),
+      closeSettings:          () => this.closeSettings(),
+      resetConfirm:           () => this.resetConfirm(),
+      continueAfterComplete:  () => this.continueAfterComplete(),
+      settingsWorldSelect:    () => { this.showWorldSelect(); this.closeSettings(); },
+      settingsCharacter:      () => { this.showCharacter(); this.closeSettings(); },
+      settingsTitle:          () => { this.showTitle(); this.closeSettings(); }
+    };
+    const handle = (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const a = btn.dataset.action;
+      if (actions[a]) {
+        e.preventDefault();
+        actions[a]();
+      }
+    };
+    document.addEventListener('click', handle);
+    // 3D
+    Scene3D.init($('game-canvas'));
+    Input.init();
+    this.startLoop();
+    this.startMailLoop();
+  },
+
+  startLoop() {
+    if (this._loopRunning) return;
+    this._loopRunning = true;
+    const tick = () => {
+      requestAnimationFrame(tick);
+      if ($('screen-game').classList.contains('active')) {
+        const dt = Math.min(0.1, Scene3D.clock.getDelta());
+        Scene3D.update(dt, Input);
+        Scene3D.render();
+      }
+    };
+    requestAnimationFrame(tick);
+  },
+
+  start() { showScreen('screen-character'); this.renderCharacterGrid(); },
+  showTitle() { showScreen('screen-title'); },
+  continueGame() {
+    if (state.currentWorld) this.enterWorld(state.currentWorld);
+    else this.showWorldSelect();
+  },
+
+  renderCharacterGrid() {
+    const grid = $('char-grid');
+    grid.innerHTML = '';
+    Object.entries(CHARACTERS).forEach(([key, c]) => {
+      const sel = state.character === key ? 'selected' : '';
+      const div = document.createElement('div');
+      div.className = 'char-card ' + sel;
+      div.dataset.char = key;
+      div.innerHTML = `
+        <span class="char-emoji">${c.emoji}</span>
+        <div class="char-name">${c.name}</div>
+        <div class="char-tag">${c.tag}</div>
+        <div class="char-bonus">${c.bonus}</div>
+      `;
+      div.onclick = () => {
+        document.querySelectorAll('.char-card').forEach(e => e.classList.remove('selected'));
+        div.classList.add('selected');
+        state.character = key;
+        $('char-confirm').disabled = false;
+      };
+      grid.appendChild(div);
+    });
+    $('char-confirm').disabled = !state.character;
+  },
+  showCharacter() { showScreen('screen-character'); this.renderCharacterGrid(); },
+  confirmCharacter() {
+    if (!state.character) return;
+    const c = CHARACTERS[state.character];
+    if (state.coins === 0 && Object.keys(state.worlds).length === 0) {
+      state.coins = 250 + (c.mult.startBonus || 0);
+    }
+    save();
+    this.showWorldSelect();
+  },
+
+  showWorldSelect() {
+    showScreen('screen-world');
+    this.renderWorldGrid();
+  },
+  renderWorldGrid() {
+    const grid = $('world-grid');
+    grid.innerHTML = '';
+    Object.entries(WORLDS).forEach(([key, w]) => {
+      const ownedCount = (state.worlds[key] && state.worlds[key].owned) ? state.worlds[key].owned.length : 0;
+      const totalCount = w.buildings.length;
+      const complete = ownedCount >= totalCount;
+      const locked = w.requires && !w.requires.every(r => state.completedWorlds.includes(r));
+
+      const div = document.createElement('div');
+      div.className = 'world-card ' + (locked ? 'world-locked' : '');
+      div.dataset.world = key;
+      if (locked) {
+        const need = w.requires.map(r => WORLDS[r].name).join(', ');
+        div.dataset.unlock = 'Finish ' + need;
+      }
+      div.innerHTML = `
+        ${complete ? '<div class="world-complete">✦ Complete</div>' : ''}
+        <div>
+          <div class="world-emoji">${w.emoji}</div>
+          <div class="world-name">${w.name}</div>
+          <div class="world-desc">${w.subtitle}</div>
+        </div>
+        <div class="world-meta">${ownedCount}/${totalCount} built</div>
+      `;
+      if (!locked) div.onclick = () => this.enterWorld(key);
+      grid.appendChild(div);
+    });
+  },
+  enterWorld(worldKey) {
+    if (!state.worlds[worldKey]) {
+      state.worlds[worldKey] = { owned: [] };
+    }
+    state.currentWorld = worldKey;
+    save();
+    $('loading').style.display = 'flex';
+    showScreen('screen-game');
+    // Defer so loading flashes
+    setTimeout(() => {
+      Scene3D.buildWorld(worldKey);
+      this.refreshHud();
+      this.updateCollectBtn();
+      $('loading').style.display = 'none';
+      if (!state.seenHowTo) {
+        state.seenHowTo = true;
+        save();
+        $('howto').classList.add('active');
+      }
+    }, 50);
+  },
+
+  refreshHud() {
+    const w = WORLDS[state.currentWorld];
+    if (!w) return;
+    $('hud-world-name').textContent = w.name;
+    const owned = state.worlds[state.currentWorld].owned.length;
+    const total = w.buildings.length;
+    $('hud-progress').textContent = `${owned} / ${total} built · ✦ ${state.character ? CHARACTERS[state.character].name : ''}`;
+    $('coin-display').textContent = fmt(state.coins);
+  },
+
+  attemptPurchase(idx) {
+    // Debounce — only one purchase per 500ms per pad
+    const now = performance.now();
+    if (now - this._lastPurchase < 400) return;
+    const w = WORLDS[state.currentWorld];
+    const owned = new Set(state.worlds[state.currentWorld].owned);
+    if (owned.has(idx)) return;
+    const b = w.buildings[idx];
+    const adjCost = Math.round(b.cost * charMult('cost', 1));
+    if (state.coins < adjCost) {
+      // Gentle nudge: briefly show not-enough tint
+      if (!this._nudgeCooldown) {
+        this._nudgeCooldown = true;
+        this.toast(`Need ${fmt(adjCost - state.coins)} more ✦`);
+        setTimeout(() => this._nudgeCooldown = false, 1500);
+      }
+      return;
+    }
+    this._lastPurchase = now;
+    state.coins -= adjCost;
+    state.worlds[state.currentWorld].owned.push(idx);
+    state.worlds[state.currentWorld].owned.sort((a,b)=>a-b);
+    save();
+    Scene3D.spawnBuildingFor(idx);
+    Scene3D.refreshBuyPad();
+    this.refreshHud();
+    this.toast(`${b.name} built! +${fmt(b.income * charMult('income', 1))}/min`);
+
+    if (state.worlds[state.currentWorld].owned.length === w.buildings.length) {
+      if (!state.completedWorlds.includes(state.currentWorld)) {
+        state.completedWorlds.push(state.currentWorld);
+        save();
+        setTimeout(() => this.showComplete(w.name), 900);
+      }
+    }
+  },
+
+  /* ---------- Mailbox ---------- */
+  startMailLoop() {
+    setInterval(() => {
+      if (!state.currentWorld) return;
+      const now = Date.now();
+      const elapsed = now - (state.lastMailTick || now);
+      state.lastMailTick = now;
+      const perMin = totalIncomePerMinute();
+      const earned = perMin * (elapsed / 60000);
+      const cap = perMin * mailCap();
+      state.mailbox = Math.min(cap, (state.mailbox || 0) + earned);
+      this.updateCollectBtn();
+      save();
+    }, 2000);
+  },
+  updateCollectBtn() {
+    const amt = Math.floor(state.mailbox);
+    const btn = $('collect-btn');
+    if (amt > 0) {
+      btn.classList.remove('empty');
+      btn.classList.add('has-mail');
+      $('collect-amt').textContent = '+' + fmt(amt);
+    } else {
+      btn.classList.remove('has-mail');
+      btn.classList.add('empty');
+      $('collect-amt').textContent = 'empty';
+    }
+  },
+  collectMail() {
+    if (state.mailbox <= 0) {
+      this.toast('Mailbox is empty — buildings earn over time ✨');
+      return;
+    }
+    const amt = Math.floor(state.mailbox);
+    state.coins += amt;
+    state.mailbox = 0;
+    save();
+    this.refreshHud();
+    this.updateCollectBtn();
+    this.coinBurst(amt);
+  },
+  coinBurst(amt) {
+    const rect = $('collect-btn').getBoundingClientRect();
+    for (let i = 0; i < 6; i++) {
+      const el = document.createElement('div');
+      el.className = 'coin-pop';
+      el.textContent = '+' + fmt(Math.floor(amt / 6 * (0.8 + Math.random()*0.4)));
+      const x = rect.left + rect.width/2 + (Math.random() - 0.5) * 40;
+      const y = rect.top + rect.height/2;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.animationDelay = (i * 0.08) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+  },
+
+  showSettings() { $('settings-modal').classList.add('active'); },
+  closeSettings() { $('settings-modal').classList.remove('active'); },
+  showHowTo() { $('howto').classList.add('active'); this.closeSettings(); },
+  closeHowTo() { $('howto').classList.remove('active'); },
+
+  resetConfirm() {
+    if (confirm('Really reset ALL progress? This cannot be undone.')) {
+      localStorage.removeItem(SAVE_KEY);
+      state = {
+        character: null, currentWorld: null, worlds: {}, coins: 0,
+        mailbox: 0, lastMailTick: Date.now(), completedWorlds: [], seenHowTo: false
+      };
+      this.closeSettings();
+      this.showTitle();
+      $('continue-btn').style.display = 'none';
+      this.toast('All progress reset ✨');
+    }
+  },
+
+  showComplete(name) {
+    $('complete-title').textContent = name + ' Complete!';
+    const fw = $('fireworks');
+    fw.innerHTML = '';
+    const colors = ['#ffd76a','#ff9cd6','#34c87a','#ffffff','#ff7ac1','#a8f0c6'];
+    for (let i = 0; i < 30; i++) {
+      const f = document.createElement('div');
+      f.className = 'firework';
+      f.style.left = Math.random() * 100 + '%';
+      f.style.top = Math.random() * 100 + '%';
+      f.style.color = colors[Math.floor(Math.random()*colors.length)];
+      f.style.animationDelay = (Math.random() * 0.8) + 's';
+      fw.appendChild(f);
+    }
+    $('complete-overlay').classList.add('active');
+  },
+  continueAfterComplete() {
+    $('complete-overlay').classList.remove('active');
+    this.showWorldSelect();
+  },
+
+  toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => Game.init());
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+</script>
+</body>
+</html>
