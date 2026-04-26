@@ -713,57 +713,66 @@ const WORLDS = {
     sky: 0xFFF8F5,
     buildings: [
       // ZONE 1 — FOUNDATION
-      { name: 'Rose Petal Rug',         emoji: '🌸', cost: 0,    income: 80,   pos: [0,0,2],        build: 'glv2Rug1' },
-      { name: 'Ivory Side Rug',         emoji: '🤍', cost: 200,  income: 120,  pos: [-5,0,-2],      build: 'glv2Rug2' },
-      { name: 'Lace Curtains (Left)',   emoji: '🪟', cost: 400,  income: 180,  pos: [-4,0,7.5],     build: 'glv2LaceL' },
-      { name: 'Lace Curtains (Right)',  emoji: '🪟', cost: 400,  income: 180,  pos: [4,0,7.5],      build: 'glv2LaceR' },
-      { name: 'Velvet Drapes (Left)',   emoji: '🎀', cost: 800,  income: 280,  pos: [-4,0,9],       build: 'glv2DrapesL' },
-      { name: 'Velvet Drapes (Right)',  emoji: '🎀', cost: 800,  income: 280,  pos: [4,0,9],        build: 'glv2DrapesR' },
+      { name: 'Rose Petal Rug',         emoji: '🌸', cost: 0,    income: 160,   pos: [0,0,2],        build: 'glv2Rug1' },
+      { name: 'Ivory Side Rug',         emoji: '🤍', cost: 200,  income: 240,  pos: [-5,0,-2],      build: 'glv2Rug2' },
+      { name: 'Lace Curtains (Left)',   emoji: '🪟', cost: 400,  income: 360,  pos: [-4,0,7.5],     build: 'glv2LaceL' },
+      { name: 'Lace Curtains (Right)',  emoji: '🪟', cost: 400,  income: 360,  pos: [4,0,7.5],      build: 'glv2LaceR' },
+      { name: 'Velvet Drapes (Left)',   emoji: '🎀', cost: 800,  income: 560,  pos: [-4,0,9],       build: 'glv2DrapesL' },
+      { name: 'Velvet Drapes (Right)',  emoji: '🎀', cost: 800,  income: 560,  pos: [4,0,9],        build: 'glv2DrapesR' },
       // ZONE 2 — LIGHTING
-      { name: 'Grand Chandelier',       emoji: '💎', cost: 1500, income: 500,  pos: [0,0,-0.5],     build: 'glv2Chandelier' },
-      { name: 'Wall Sconce (Left)',     emoji: '🕯️', cost: 600,  income: 200,  pos: [-10.5,0,2],    build: 'glv2SconceL' },
-      { name: 'Wall Sconce (Right)',    emoji: '🕯️', cost: 600,  income: 200,  pos: [10.5,0,2],     build: 'glv2SconceR' },
-      { name: 'Candelabra (Floor)',     emoji: '🕯️', cost: 900,  income: 300,  pos: [-4,0,-5],      build: 'glv2Candelabra' },
-      { name: 'Bedside Lamp',           emoji: '🌙', cost: 500,  income: 160,  pos: [8,0,3.5],      build: 'glv2BedLamp' },
+      { name: 'Grand Chandelier',       emoji: '💎', cost: 1500, income: 1000,  pos: [0,0,-0.5],     build: 'glv2Chandelier' },
+      { name: 'Wall Sconce (Left)',     emoji: '🕯️', cost: 600,  income: 400,  pos: [-10.5,0,2],    build: 'glv2SconceL' },
+      { name: 'Wall Sconce (Right)',    emoji: '🕯️', cost: 600,  income: 400,  pos: [10.5,0,2],     build: 'glv2SconceR' },
+      { name: 'Candelabra (Floor)',     emoji: '🕯️', cost: 900,  income: 600,  pos: [-4,0,-5],      build: 'glv2Candelabra' },
+      { name: 'Bedside Lamp',           emoji: '🌙', cost: 500,  income: 320,  pos: [8,0,3.5],      build: 'glv2BedLamp' },
       // ZONE 3 — BED AREA
-      { name: 'Bed Frame',              emoji: '🛏️', cost: 2000, income: 700,  pos: [7,0,5.5],      build: 'glv2BedFrame' },
-      { name: 'Mattress & Linens',      emoji: '🤍', cost: 800,  income: 260,  pos: [7,0,7.5],      build: 'glv2Mattress' },
-      { name: 'Pink Duvet',             emoji: '💕', cost: 600,  income: 200,  pos: [5,0,7.5],      build: 'glv2Duvet' },
-      { name: 'Throw Pillows',          emoji: '🌸', cost: 400,  income: 140,  pos: [5,0,5.5],      build: 'glv2Pillows' },
-      { name: 'Canopy Frame',           emoji: '👑', cost: 1800, income: 600,  pos: [9,0,5.5],      build: 'glv2CanopyFrame' },
-      { name: 'Canopy Silk',            emoji: '🎀', cost: 1200, income: 400,  pos: [9,0,7.5],      build: 'glv2CanopySilk' },
-      { name: 'Bed Skirt',              emoji: '🌸', cost: 300,  income: 100,  pos: [10.5,0,6.5],   build: 'glv2BedSkirt' },
+      { name: 'Bed Frame',              emoji: '🛏️', cost: 2000, income: 1400,  pos: [7,0,5.5],      build: 'glv2BedFrame' },
+      { name: 'Mattress & Linens',      emoji: '🤍', cost: 800,  income: 520,  pos: [7,0,7.5],      build: 'glv2Mattress' },
+      { name: 'Pink Duvet',             emoji: '💕', cost: 600,  income: 400,  pos: [5,0,7.5],      build: 'glv2Duvet' },
+      { name: 'Throw Pillows',          emoji: '🌸', cost: 400,  income: 280,  pos: [5,0,5.5],      build: 'glv2Pillows' },
+      { name: 'Canopy Frame',           emoji: '👑', cost: 1800, income: 1200,  pos: [9,0,5.5],      build: 'glv2CanopyFrame' },
+      { name: 'Canopy Silk',            emoji: '🎀', cost: 1200, income: 800,  pos: [9,0,7.5],      build: 'glv2CanopySilk' },
+      { name: 'Bed Skirt',              emoji: '🌸', cost: 300,  income: 200,  pos: [10.5,0,6.5],   build: 'glv2BedSkirt' },
       // ZONE 4 — VANITY AREA
-      { name: 'Vanity Table',           emoji: '💄', cost: 2200, income: 750,  pos: [-7,0,3],       build: 'glv2VanityTable' },
-      { name: 'Vanity Mirror',          emoji: '🪞', cost: 1600, income: 550,  pos: [-9.5,0,3],     build: 'glv2VanityMirror' },
-      { name: 'Vanity Stool',           emoji: '💺', cost: 700,  income: 240,  pos: [-6.5,0,0.5],   build: 'glv2VanityStool' },
-      { name: 'Perfume Collection',     emoji: '🧴', cost: 400,  income: 140,  pos: [-10.5,0,1],    build: 'glv2Perfume' },
-      { name: 'Makeup Brushes',         emoji: '💋', cost: 200,  income: 70,   pos: [-10.5,0,3.5],  build: 'glv2Brushes' },
-      { name: 'Hand Mirror',            emoji: '🪞', cost: 250,  income: 90,   pos: [-10.5,0,5.5],  build: 'glv2HandMirror' },
-      { name: 'Jewellery Stand',        emoji: '💍', cost: 500,  income: 170,  pos: [-9,0,0.5],     build: 'glv2JewelStand' },
+      { name: 'Vanity Table',           emoji: '💄', cost: 2200, income: 1500,  pos: [-7,0,3],       build: 'glv2VanityTable' },
+      { name: 'Vanity Mirror',          emoji: '🪞', cost: 1600, income: 1100,  pos: [-9.5,0,3],     build: 'glv2VanityMirror' },
+      { name: 'Vanity Stool',           emoji: '💺', cost: 700,  income: 480,  pos: [-6.5,0,0.5],   build: 'glv2VanityStool' },
+      { name: 'Perfume Collection',     emoji: '🧴', cost: 400,  income: 280,  pos: [-10.5,0,1],    build: 'glv2Perfume' },
+      { name: 'Makeup Brushes',         emoji: '💋', cost: 200,  income: 140,   pos: [-10.5,0,3.5],  build: 'glv2Brushes' },
+      { name: 'Hand Mirror',            emoji: '🪞', cost: 250,  income: 180,   pos: [-10.5,0,5.5],  build: 'glv2HandMirror' },
+      { name: 'Jewellery Stand',        emoji: '💍', cost: 500,  income: 340,  pos: [-9,0,0.5],     build: 'glv2JewelStand' },
       // ZONE 5 — SEATING
-      { name: 'Chaise Lounge',          emoji: '🛋️', cost: 3000, income: 1000, pos: [-3,0,-4],      build: 'glv2Chaise' },
-      { name: 'Armchairs ×2',           emoji: '💺', cost: 1200, income: 400,  pos: [2,0,-4],       build: 'glv2Armchairs' },
-      { name: 'Pouf Ottoman',           emoji: '🌸', cost: 500,  income: 170,  pos: [-1,0,-5.5],    build: 'glv2Pouf' },
+      { name: 'Chaise Lounge',          emoji: '🛋️', cost: 3000, income: 2000, pos: [-3,0,-4],      build: 'glv2Chaise' },
+      { name: 'Armchairs ×2',           emoji: '💺', cost: 1200, income: 800,  pos: [2,0,-4],       build: 'glv2Armchairs' },
+      { name: 'Pouf Ottoman',           emoji: '🌸', cost: 500,  income: 340,  pos: [-1,0,-5.5],    build: 'glv2Pouf' },
       // ZONE 6 — STORAGE
-      { name: 'Wardrobe',               emoji: '👗', cost: 4000, income: 1300, pos: [10.5,0,-4],    build: 'glv2Wardrobe' },
-      { name: 'Hatbox Tower',           emoji: '🎩', cost: 600,  income: 200,  pos: [8,0,-4],       build: 'glv2Hatboxes' },
-      { name: 'Luggage Trunk',          emoji: '🧳', cost: 700,  income: 240,  pos: [10.5,0,-7],    build: 'glv2Trunk' },
-      { name: 'Bookshelf',              emoji: '📚', cost: 1100, income: 380,  pos: [-10.5,0,-4],   build: 'glv2Bookshelf' },
-      { name: 'Display Cabinet',        emoji: '💎', cost: 2500, income: 850,  pos: [10.5,0,-1],    build: 'glv2DisplayCab' },
+      { name: 'Wardrobe',               emoji: '👗', cost: 4000, income: 2600, pos: [10.5,0,-4],    build: 'glv2Wardrobe' },
+      { name: 'Hatbox Tower',           emoji: '🎩', cost: 600,  income: 400,  pos: [8,0,-4],       build: 'glv2Hatboxes' },
+      { name: 'Luggage Trunk',          emoji: '🧳', cost: 700,  income: 480,  pos: [10.5,0,-7],    build: 'glv2Trunk' },
+      { name: 'Bookshelf',              emoji: '📚', cost: 1100, income: 760,  pos: [-10.5,0,-4],   build: 'glv2Bookshelf' },
+      { name: 'Display Cabinet',        emoji: '💎', cost: 2500, income: 1700,  pos: [10.5,0,-1],    build: 'glv2DisplayCab' },
       // ZONE 7 — DECOR & BOTANICALS
-      { name: 'Rose Bouquet (Large)',   emoji: '🌹', cost: 800,  income: 270,  pos: [-5,0,5.5],     build: 'glv2RoseL' },
-      { name: 'Rose Bouquet (Small)',   emoji: '🌸', cost: 400,  income: 140,  pos: [-9.5,0,5.5],   build: 'glv2RoseS' },
-      { name: 'Potted Orchid',          emoji: '🌺', cost: 600,  income: 200,  pos: [1.5,0,9],      build: 'glv2Orchid' },
-      { name: 'Ivy Garland',            emoji: '🌿', cost: 350,  income: 120,  pos: [6,0,3],        build: 'glv2Ivy' },
-      { name: 'Wall Art — Portrait',    emoji: '🖼️', cost: 1400, income: 470,  pos: [-10.5,0,-1.5], build: 'glv2PortraitArt' },
-      { name: 'Wall Art — Floral',      emoji: '🌸', cost: 900,  income: 300,  pos: [10.5,0,2.5],   build: 'glv2FloralArt' },
-      { name: 'Decorative Clock',       emoji: '🕐', cost: 700,  income: 240,  pos: [2.5,0,-8],     build: 'glv2Clock' },
+      { name: 'Rose Bouquet (Large)',   emoji: '🌹', cost: 800,  income: 540,  pos: [-5,0,5.5],     build: 'glv2RoseL' },
+      { name: 'Rose Bouquet (Small)',   emoji: '🌸', cost: 400,  income: 280,  pos: [-9.5,0,5.5],   build: 'glv2RoseS' },
+      { name: 'Potted Orchid',          emoji: '🌺', cost: 600,  income: 400,  pos: [1.5,0,9],      build: 'glv2Orchid' },
+      { name: 'Ivy Garland',            emoji: '🌿', cost: 350,  income: 240,  pos: [6,0,3],        build: 'glv2Ivy' },
+      { name: 'Wall Art — Portrait',    emoji: '🖼️', cost: 1400, income: 940,  pos: [-10.5,0,-1.5], build: 'glv2PortraitArt' },
+      { name: 'Wall Art — Floral',      emoji: '🌸', cost: 900,  income: 600,  pos: [10.5,0,2.5],   build: 'glv2FloralArt' },
+      { name: 'Decorative Clock',       emoji: '🕐', cost: 700,  income: 480,  pos: [2.5,0,-8],     build: 'glv2Clock' },
       // ZONE 8 — FINISHING TOUCHES
-      { name: 'Side Tables ×2',         emoji: '🪑', cost: 800,  income: 270,  pos: [8.5,0,0.5],    build: 'glv2SideTables' },
-      { name: 'Fireplace Surround',     emoji: '🔥', cost: 5000, income: 1600, pos: [-10.5,0,-8.5], build: 'glv2Fireplace' },
-      { name: 'Mantle Décor Set',       emoji: '✨', cost: 1000, income: 340,  pos: [-8.5,0,-8.5],  build: 'glv2MantleDecor' },
-      { name: "Glinda's Wand Stand",    emoji: '🪄', cost: 8000, income: 2500, pos: [-2.5,0,-7],    build: 'glv2WandStand' }
+      { name: 'Side Tables ×2',         emoji: '🪑', cost: 800,  income: 540,  pos: [8.5,0,0.5],    build: 'glv2SideTables' },
+      { name: 'Fireplace Surround',     emoji: '🔥', cost: 5000, income: 3200, pos: [-10.5,0,-8.5], build: 'glv2Fireplace' },
+      { name: 'Mantle Décor Set',       emoji: '✨', cost: 1000, income: 680,  pos: [-8.5,0,-8.5],  build: 'glv2MantleDecor' },
+      { name: "Glinda's Wand Stand",    emoji: '🪄', cost: 8000, income: 5000, pos: [-2.5,0,-7],    build: 'glv2WandStand' },
+      // ZONE 9 — KEEPSAKES (iteration 2 — small dressy details)
+      { name: 'Tea Set',                emoji: '🫖', cost: 350,  income: 240,  pos: [3,0,-1],       build: 'glv2TeaSet' },
+      { name: 'Music Box',              emoji: '🎵', cost: 800,  income: 540,  pos: [-4,0,6],       build: 'glv2MusicBox' },
+      { name: "Glinda's Diary",         emoji: '📖', cost: 200,  income: 140,  pos: [-7,0,4.5],     build: 'glv2Diary' },
+      { name: 'Photo Frames',           emoji: '🖼️', cost: 300,  income: 200,  pos: [-5,0,-2],      build: 'glv2PhotoFrames' },
+      { name: 'Crystal Decanter',       emoji: '🍾', cost: 600,  income: 400,  pos: [10.5,0,0.5],   build: 'glv2Decanter' },
+      { name: 'Lavender Bouquet',       emoji: '💜', cost: 250,  income: 180,  pos: [4,0,5.5],      build: 'glv2Lavender' },
+      { name: 'Pink Slippers',          emoji: '🥿', cost: 180,  income: 120,  pos: [3,0,8],        build: 'glv2Slippers' },
+      { name: 'Gilded Bird Cage',       emoji: '🐦', cost: 1100, income: 760,  pos: [-3,0,8.5],     build: 'glv2BirdCage' }
     ]
   },
   emerald_city: {
@@ -887,10 +896,10 @@ const Scene3D = {
 
     if (w.interior) {
       // Interior room — no fog, no ground plane, no sky particles
-      // ITER-1: ambient + fill dialed down so blush walls read as blush, not white
-      const ambient = new THREE.AmbientLight(0xFFE8DC, 0.42);
+      // ITER-2: middle ground after iter-1 went too dark. Walls should read as blush rose.
+      const ambient = new THREE.AmbientLight(0xFFEFE0, 0.62);
       this.scene.add(ambient);
-      const fill = new THREE.DirectionalLight(0xFFE4C8, 0.28);
+      const fill = new THREE.DirectionalLight(0xFFE4C8, 0.42);
       fill.position.set(5, 8, 5);
       this.scene.add(fill);
       this.buildInteriorRoom(w);
@@ -1065,13 +1074,13 @@ const Scene3D = {
         frame.position.set(wx + side, 3.4, hd - 0.09);
         this.scene.add(frame);
       }
-      // Window glow light — ITER-1: dialed down so walls render as blush, not white
-      const winLight = new THREE.PointLight(0xFFD4A0, 0.45, 12);
+      // Window glow light — ITER-2: bumped back up slightly for warmth without bleaching walls
+      const winLight = new THREE.PointLight(0xFFD4A0, 0.6, 13);
       winLight.position.set(wx, 3.5, hd - 1.5);
       this.scene.add(winLight);
     }
-    // Soft ambient glow for interior — ITER-1: dimmed
-    const roomGlow = new THREE.PointLight(0xFFE8D8, 0.18, 26);
+    // Soft ambient glow for interior — ITER-2: tuned
+    const roomGlow = new THREE.PointLight(0xFFE8D8, 0.28, 28);
     roomGlow.position.set(0, 4.5, 0);
     this.scene.add(roomGlow);
   },
@@ -1292,27 +1301,35 @@ const Scene3D = {
     this.camera.position.z += (targetZ - this.camera.position.z) * 0.12;
     this.camera.lookAt(this.player.position.x, this.player.position.y + 1.2, this.player.position.z);
 
-    // ITER-1: Animate + label-gate buy pads — only nearby pads do per-frame work
+    // ITER-2: Label gate by COUNT (always show closest N) instead of by radius.
+    // Fixes wall-edge clutter where camera pulls back and several pads cluster within radius.
     const t = this.clock.getElapsedTime();
     const px = this.player.position.x, pz = this.player.position.z;
-    const NEAR2 = 6 * 6;       // label visibility radius² (squared for cheap compare)
-    const ANIM2 = 4.5 * 4.5;   // animation radius² (only animate the closest pads)
+    const SHOW_COUNT = 3;
     const sinBob = Math.sin(t * 2) * 0.2;
     const sinRim = 1 + Math.sin(t * 3) * 0.05;
-    this.buyPads.forEach(p => {
+    // Compute squared distance for every pad
+    for (let i = 0; i < this.buyPads.length; i++) {
+      const p = this.buyPads[i];
       const dx = p.group.position.x - px, dz = p.group.position.z - pz;
-      const d2 = dx*dx + dz*dz;
-      const near = d2 < NEAR2;
-      // toggle label visibility only when crossing the boundary (avoids per-frame overhead)
-      if (near !== p._wasNear) {
-        p.priceSprite.visible = near;
-        p._wasNear = near;
+      p._d2 = dx*dx + dz*dz;
+    }
+    // Sort ascending by distance²
+    const sorted = this.buyPads.slice().sort((a, b) => a._d2 - b._d2);
+    // Show labels on closest SHOW_COUNT, hide rest
+    for (let i = 0; i < sorted.length; i++) {
+      const p = sorted[i];
+      const shouldShow = i < SHOW_COUNT;
+      if (shouldShow !== p._wasNear) {
+        p.priceSprite.visible = shouldShow;
+        p._wasNear = shouldShow;
       }
-      if (d2 < ANIM2) {
+      // Animate only the visible (closest) ones
+      if (shouldShow) {
         p.priceSprite.position.y = p.baseY + sinBob;
         p.rim.scale.set(sinRim, 1, sinRim);
       }
-    });
+    }
 
     // Animate wand stand pulsing pink light
     this.buildingGroups.forEach(bg => {
@@ -2084,29 +2101,82 @@ const BuildingBuilder = {
   },
   // Zone 2 — Lighting
   glv2Chandelier(g) {
-    // ITER-1: raised entire chandelier so it hangs from ceiling (room height = 6).
-    // Stem connects ceiling (y=6) to body (~y=4); rings/crystals occupy y=4–4.8.
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7, roughness: 0.2 });
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.0, 8), goldMat);
-    stem.position.y = 5.0; g.add(stem); // top of stem at y=6 (ceiling), bottom at y=4
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7, emissive: 0xFFE4A0, emissiveIntensity: 0.55 });
-    for (const [r, y] of [[1.3, 4.0], [0.9, 4.45], [0.5, 4.8]]) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 8, 28), ringMat);
+    // ITER-2: detail upgrade — chain links + tiered candle arms + crystal teardrops.
+    // Hangs from ceiling (room height = 6), body at y=3.5–5.
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 });
+    const goldEmit = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18, emissive: 0xFFE4A0, emissiveIntensity: 0.5 });
+
+    // CHAIN — alternating tori making links from ceiling (y≈6) down to top of body (y≈5)
+    for (let i = 0; i < 6; i++) {
+      const link = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 5, 10), goldMat);
+      link.position.y = 6 - 0.07 - i * 0.13;
+      link.rotation.x = (i % 2) * Math.PI / 2; // alternate orientation for chain look
+      g.add(link);
+    }
+
+    // Top dome cap (where chain meets body)
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10, 0, Math.PI*2, 0, Math.PI/2), goldEmit);
+    cap.position.y = 5.0; cap.rotation.x = Math.PI; g.add(cap);
+
+    // Tiered rings (3 layers, decreasing radius going up)
+    for (const [r, y] of [[1.3, 3.75], [0.95, 4.25], [0.55, 4.7]]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 10, 32), goldEmit);
       ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring);
+      // Connect tier rings with thin vertical struts
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.45, 4), goldMat);
+        strut.position.set(Math.cos(a) * r, y + 0.22, Math.sin(a) * r); g.add(strut);
+      }
     }
-    const crystalMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85, emissive: 0xFFE4A0, emissiveIntensity: 0.55 });
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), crystalMat);
-      drop.position.set(Math.cos(a) * 1.2, 3.75, Math.sin(a) * 1.2); g.add(drop);
-    }
+
+    // CANDLE ARMS — 8 arms with candles & flames (the hallmark of a real chandelier)
+    const candleMat = new THREE.MeshStandardMaterial({ color: 0xFFF5E0, roughness: 0.85 });
+    const flameMat = new THREE.MeshStandardMaterial({ color: 0xFFAE40, emissive: 0xFFAE40, emissiveIntensity: 1.1 });
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
-      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), crystalMat);
-      drop.position.set(Math.cos(a) * 0.8, 4.25, Math.sin(a) * 0.8); g.add(drop);
+      const ax = Math.cos(a), az = Math.sin(a);
+      // Curved arm (cylinder slanting outward)
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.65, 6), goldMat);
+      arm.position.set(ax * 0.95, 4.05, az * 0.95);
+      arm.lookAt(ax * 1.55, 4.5, az * 1.55); g.add(arm);
+      // Cup at end of arm
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.06, 10), goldEmit);
+      cup.position.set(ax * 1.4, 4.4, az * 1.4); g.add(cup);
+      // Candle
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 8), candleMat);
+      candle.position.set(ax * 1.4, 4.55, az * 1.4); g.add(candle);
+      // Flame
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), flameMat);
+      flame.position.set(ax * 1.4, 4.72, az * 1.4); flame.scale.y = 1.6; g.add(flame);
     }
-    const light = new THREE.PointLight(0xFFE4A0, 1.4, 14);
-    light.position.y = 4.2; g.add(light);
+
+    // CRYSTAL TEARDROPS — replacing simple spheres with octahedrons (more facet-like)
+    const crystalMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.78, emissive: 0xFFE4A0, emissiveIntensity: 0.45, roughness: 0.05, metalness: 0.4 });
+    // Outer ring drops (12)
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const drop = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), crystalMat);
+      drop.position.set(Math.cos(a) * 1.3, 3.55, Math.sin(a) * 1.3);
+      drop.scale.y = 1.6; g.add(drop);
+      // Smaller drop hanging below each
+      const drop2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.05, 0), crystalMat);
+      drop2.position.set(Math.cos(a) * 1.3, 3.32, Math.sin(a) * 1.3);
+      drop2.scale.y = 1.4; g.add(drop2);
+    }
+    // Mid ring drops (8)
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI/8;
+      const drop = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), crystalMat);
+      drop.position.set(Math.cos(a) * 0.95, 4.05, Math.sin(a) * 0.95);
+      drop.scale.y = 1.5; g.add(drop);
+    }
+    // Center pendant
+    const pendant = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), crystalMat);
+    pendant.position.y = 3.4; pendant.scale.y = 1.7; g.add(pendant);
+
+    const light = new THREE.PointLight(0xFFE4A0, 1.6, 16);
+    light.position.y = 4.0; g.add(light);
   },
   glv2SconceL(g) {
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.6 });
@@ -2615,6 +2685,179 @@ const BuildingBuilder = {
     const wandLight = new THREE.PointLight(0xFF80FF, 1.0, 6);
     wandLight.position.y = 1.8; g.add(wandLight);
     g.userData.wandLight = wandLight;
+  },
+  // ITER-2: Zone 9 — Keepsakes
+  glv2TeaSet(g) {
+    const tableMat = new THREE.MeshStandardMaterial({ color: 0xFFF5F0, roughness: 0.5 });
+    const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 20), tableMat);
+    tray.position.y = 0.42; g.add(tray);
+    // Teapot — flattened sphere body + spout + lid knob
+    const potMat = new THREE.MeshStandardMaterial({ color: 0xFFE0EC, roughness: 0.35, metalness: 0.18 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), potMat);
+    body.position.y = 0.6; body.scale.y = 0.78; g.add(body);
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.045, 0.18, 8), potMat);
+    spout.position.set(0.18, 0.66, 0); spout.rotation.z = -Math.PI/3; g.add(spout);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 6, 12, Math.PI), potMat);
+    handle.position.set(-0.18, 0.62, 0); handle.rotation.z = Math.PI/2; g.add(handle);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.04, 12), potMat);
+    lid.position.y = 0.74; g.add(lid);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7 }));
+    knob.position.y = 0.78; g.add(knob);
+    // 2 cups
+    const cupMat = potMat;
+    for (const cx of [-0.28, 0.28]) {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.08, 12), cupMat);
+      cup.position.set(cx, 0.48, 0.22); g.add(cup);
+      const sauc = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 12), cupMat);
+      sauc.position.set(cx, 0.445, 0.22); g.add(sauc);
+    }
+  },
+  glv2MusicBox(g) {
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0xB8804A, roughness: 0.4, metalness: 0.15 });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.42), woodMat);
+    box.position.y = 0.16; g.add(box);
+    // Gold trim
+    const tMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.78, roughness: 0.2 });
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.45), tMat);
+    trim.position.y = 0.32; g.add(trim);
+    // Lid open with ballerina
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.42), woodMat);
+    lid.position.set(0, 0.36, -0.1); lid.rotation.x = -0.6; g.add(lid);
+    // Ballerina spinning post
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 8), tMat);
+    post.position.y = 0.45; g.add(post);
+    const tutu = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.06, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0xFFB8D4, side: THREE.DoubleSide }));
+    tutu.position.y = 0.5; g.add(tutu);
+    const ballHead = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), new THREE.MeshStandardMaterial({ color: 0xFFE4D0 }));
+    ballHead.position.y = 0.58; g.add(ballHead);
+    g.userData.spinPost = tutu; // optional spin animation hook
+  },
+  glv2Diary(g) {
+    const coverMat = new THREE.MeshStandardMaterial({ color: 0xC04070, roughness: 0.7 });
+    const pageMat = new THREE.MeshStandardMaterial({ color: 0xFFF8E8, roughness: 0.95 });
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.42), coverMat);
+    cover.position.set(0, 0.81, 0); cover.rotation.y = 0.15; g.add(cover);
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.04, 0.39), pageMat);
+    pages.position.set(0, 0.81, 0); pages.rotation.y = 0.15; g.add(pages);
+    // Gold clasp
+    const clMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85 });
+    const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 0.06), clMat);
+    clasp.position.set(0.17, 0.82, 0); clasp.rotation.y = 0.15; g.add(clasp);
+    // Quill pen next to it
+    const quill = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.42, 6), new THREE.MeshStandardMaterial({ color: 0xFFFFFF }));
+    quill.position.set(-0.25, 0.82, 0.05); quill.rotation.z = 0.3; quill.rotation.x = -0.3; g.add(quill);
+    const feather = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6, 1, true), new THREE.MeshStandardMaterial({ color: 0xFFE0EC, side: THREE.DoubleSide }));
+    feather.position.set(-0.32, 0.96, 0.07); feather.rotation.z = 0.4; g.add(feather);
+  },
+  glv2PhotoFrames(g) {
+    const fMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.78, roughness: 0.22 });
+    const pMat1 = new THREE.MeshStandardMaterial({ color: 0xFFB8D4 });
+    const pMat2 = new THREE.MeshStandardMaterial({ color: 0xC8E4F0 });
+    // Frame 1 (taller, behind)
+    const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.04), fMat);
+    f1.position.set(-0.2, 0.7, 0); g.add(f1);
+    const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.32), pMat1);
+    p1.position.set(-0.2, 0.7, 0.025); g.add(p1);
+    // Frame 2 (smaller, beside)
+    const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.04), fMat);
+    f2.position.set(0.18, 0.66, 0.05); f2.rotation.y = -0.25; g.add(f2);
+    const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.22), pMat2);
+    p2.position.set(0.16, 0.66, 0.075); p2.rotation.y = -0.25; g.add(p2);
+    // Tiny easel back hint
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.02), fMat);
+    back.position.set(-0.2, 0.55, -0.06); back.rotation.x = 0.18; g.add(back);
+  },
+  glv2Decanter(g) {
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xFFCCDC, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.2 });
+    const liquidMat = new THREE.MeshStandardMaterial({ color: 0xC04070, transparent: true, opacity: 0.78, roughness: 0.2 });
+    // Decanter — bulb + neck + stopper
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), glassMat);
+    bulb.position.y = 0.62; g.add(bulb);
+    const liquid = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), liquidMat);
+    liquid.position.y = 0.6; liquid.scale.y = 0.7; g.add(liquid);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 12), glassMat);
+    neck.position.y = 0.85; g.add(neck);
+    const stopper = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 }));
+    stopper.position.y = 0.98; g.add(stopper);
+    // 2 stem glasses
+    for (const cx of [-0.28, 0.28]) {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.16, 12, 1, true), glassMat);
+      cup.position.set(cx, 0.68, 0.2); g.add(cup);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 6), glassMat);
+      stem.position.set(cx, 0.5, 0.2); g.add(stem);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 12), glassMat);
+      base.position.set(cx, 0.4, 0.2); g.add(base);
+    }
+  },
+  glv2Lavender(g) {
+    const vaseMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.32, metalness: 0.18 });
+    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.32, 14), vaseMat);
+    vase.position.y = 0.16; g.add(vase);
+    // Lavender stalks
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x6E8B5A });
+    const flowerMat = new THREE.MeshStandardMaterial({ color: 0xB48BD4, emissive: 0x6B4498, emissiveIntensity: 0.18 });
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2;
+      const r = 0.04 + Math.random() * 0.04;
+      const h = 0.42 + Math.random() * 0.18;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, h, 4), stemMat);
+      stem.position.set(Math.cos(a) * r, 0.32 + h/2, Math.sin(a) * r);
+      g.add(stem);
+      // Cluster of small flower beads at top
+      for (let j = 0; j < 5; j++) {
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), flowerMat);
+        fl.position.set(Math.cos(a) * r, 0.32 + h - j * 0.04, Math.sin(a) * r);
+        g.add(fl);
+      }
+    }
+  },
+  glv2Slippers(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFB0CC, roughness: 0.65 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xFF80B0, roughness: 0.6 });
+    for (const sx of [-0.18, 0.18]) {
+      // Sole — flattened elongated hemisphere
+      const sole = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 8, 0, Math.PI*2, 0, Math.PI/2), mat);
+      sole.position.set(sx, 0.04, 0); sole.scale.set(0.7, 0.5, 1.4); g.add(sole);
+      // Top trim
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.018, 6, 14), trimMat);
+      trim.rotation.x = Math.PI/2; trim.position.set(sx, 0.075, -0.02); trim.scale.x = 0.7; g.add(trim);
+      // Pompom
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), trimMat);
+      pom.position.set(sx, 0.1, -0.08); g.add(pom);
+    }
+  },
+  glv2BirdCage(g) {
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.82, roughness: 0.18 });
+    // Base
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.1, 14), goldMat);
+    base.position.y = 0.05; g.add(base);
+    // Pedestal post going up to cage
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 8), goldMat);
+    post.position.y = 0.7; g.add(post);
+    // Cage — 12 vertical bars in a circle, with rings top + bottom
+    const cageY = 1.55, cageR = 0.32, cageH = 0.85;
+    const ringTop = new THREE.Mesh(new THREE.TorusGeometry(cageR, 0.024, 6, 18), goldMat);
+    ringTop.rotation.x = Math.PI/2; ringTop.position.y = cageY + cageH/2; g.add(ringTop);
+    const ringMid = ringTop.clone(); ringMid.position.y = cageY; g.add(ringMid);
+    const ringBot = ringTop.clone(); ringBot.position.y = cageY - cageH/2; g.add(ringBot);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, cageH, 4), goldMat);
+      bar.position.set(Math.cos(a) * cageR, cageY, Math.sin(a) * cageR); g.add(bar);
+    }
+    // Dome top
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(cageR, 14, 8, 0, Math.PI*2, 0, Math.PI/2), goldMat);
+    dome.position.y = cageY + cageH/2; g.add(dome);
+    // Crown finial
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), goldMat);
+    finial.position.y = cageY + cageH/2 + cageR + 0.02; g.add(finial);
+    // Perch + bird
+    const perch = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 6), new THREE.MeshStandardMaterial({ color: 0x8B5E3C }));
+    perch.rotation.z = Math.PI/2; perch.position.y = cageY - 0.1; g.add(perch);
+    const bird = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshStandardMaterial({ color: 0xFFD8C0 }));
+    bird.position.set(0, cageY + 0.02, 0); bird.scale.set(1, 0.85, 1.2); g.add(bird);
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.04, 6), new THREE.MeshStandardMaterial({ color: 0xD4A030 }));
+    beak.position.set(0, cageY + 0.04, 0.08); beak.rotation.x = Math.PI/2; g.add(beak);
   },
 
   // ============ EMERALD CITY ============
