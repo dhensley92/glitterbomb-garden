@@ -191,7 +191,7 @@
 
   .world-card[data-world="shiz"]            { background: linear-gradient(160deg, rgba(255,180,220,0.2), rgba(60,20,60,0.4)); }
   .world-card[data-world="elphaba_estate"]  { background: linear-gradient(160deg, rgba(60,180,100,0.22), rgba(10,40,20,0.5)); }
-  .world-card[data-world="glinda_bubble"]   { background: linear-gradient(160deg, rgba(255,180,230,0.25), rgba(80,30,70,0.4)); }
+  .world-card[data-world="glinda_v2"]        { background: linear-gradient(160deg, rgba(255,180,230,0.25), rgba(80,30,70,0.4)); }
   .world-card[data-world="emerald_city"]    { background: linear-gradient(160deg, rgba(80,220,140,0.25), rgba(10,80,40,0.5)); }
   .world-emoji { font-size: clamp(42px, 9vw, 56px); line-height: 1; margin-bottom: 10px; }
   .world-name { font-family: 'Cinzel Decorative', serif; font-size: clamp(18px, 4vw, 22px); margin-bottom: 4px; }
@@ -699,24 +699,71 @@ const WORLDS = {
       { name: 'Fortress',        emoji: '🏯', desc: 'Hidden & mighty',     cost: 44000,income: 28000, pos: [0,0,26], build: 'elphFortress' }
     ]
   },
-  glinda_bubble: {
+  glinda_v2: {
     name: "Glinda's Bubble Palace",
-    subtitle: 'Pink. Pretty. Popular.',
+    subtitle: 'The actual Wicked dorm room.',
     emoji: '🫧',
-    ground: { color: 0xe68bc6, accent: 0xf7b5d8 },
-    sky: 0xffc8e6,
-    fog: { color: 0xffc8e6, near: 30, far: 90 },
+    interior: true,
+    allPadsVisible: true,
+    padColor: 0xFF80C0,
+    padEmissive: 0xC04080,
+    rimColor: 0xFFD0E8,
+    room: { width: 24, depth: 20, height: 6 },
+    playerBounds: { x: 11, z: 9 },
+    sky: 0xFFF8F5,
     buildings: [
-      { name: 'Pink Pathway',    emoji: '💖', desc: 'A path of petals',    cost: 0,    income: 75,   pos: [0,0,-8], build: 'glindaPath' },
-      { name: 'Boudoir',         emoji: '💄', desc: 'Hair & makeup',       cost: 150,   income: 150,   pos: [0,0,0],  build: 'glindaBoudoir' },
-      { name: 'Tiara Vault',     emoji: '👑', desc: 'One for every day',   cost: 350,   income: 280,  pos: [-8,0,2], build: 'glindaTiara' },
-      { name: 'Dress Closet',    emoji: '👗', desc: 'Glitter by shade',    cost: 750,  income: 550,  pos: [8,0,2],  build: 'glindaDress' },
-      { name: 'Candy Garden',    emoji: '🌷', desc: 'Flowers you eat',     cost: 1600,  income: 1100, pos: [-8,0,10], build: 'glindaCandy' },
-      { name: 'Bubble Fountain', emoji: '⛲', desc: 'Pink sparkling',      cost: 3200,  income: 2250, pos: [8,0,10], build: 'glindaFountain' },
-      { name: 'Popular Parlor',  emoji: '💅', desc: 'Very popular',        cost: 6500, income: 4400, pos: [0,0,14], build: 'glindaParlor' },
-      { name: 'Grand Ballroom',  emoji: '💎', desc: 'Diamond chandeliers', cost: 13000, income: 8200, pos: [-8,0,20], build: 'glindaBallroom' },
-      { name: 'Wand Gallery',    emoji: '🪄', desc: 'Every wand shines',   cost: 26000,income: 16000, pos: [8,0,20], build: 'glindaWands' },
-      { name: 'The Glinda Tower',emoji: '🏰', desc: 'Everyone talks!',     cost: 55000,income: 30000,pos: [0,0,26], build: 'glindaTower' }
+      // ZONE 1 — FOUNDATION
+      { name: 'Rose Petal Rug',         emoji: '🌸', cost: 0,    income: 80,   pos: [0,0,2],        build: 'glv2Rug1' },
+      { name: 'Ivory Side Rug',         emoji: '🤍', cost: 200,  income: 120,  pos: [-5,0,-2],      build: 'glv2Rug2' },
+      { name: 'Lace Curtains (Left)',   emoji: '🪟', cost: 400,  income: 180,  pos: [-4,0,7.5],     build: 'glv2LaceL' },
+      { name: 'Lace Curtains (Right)',  emoji: '🪟', cost: 400,  income: 180,  pos: [4,0,7.5],      build: 'glv2LaceR' },
+      { name: 'Velvet Drapes (Left)',   emoji: '🎀', cost: 800,  income: 280,  pos: [-4,0,9],       build: 'glv2DrapesL' },
+      { name: 'Velvet Drapes (Right)',  emoji: '🎀', cost: 800,  income: 280,  pos: [4,0,9],        build: 'glv2DrapesR' },
+      // ZONE 2 — LIGHTING
+      { name: 'Grand Chandelier',       emoji: '💎', cost: 1500, income: 500,  pos: [0,0,-0.5],     build: 'glv2Chandelier' },
+      { name: 'Wall Sconce (Left)',     emoji: '🕯️', cost: 600,  income: 200,  pos: [-10.5,0,2],    build: 'glv2SconceL' },
+      { name: 'Wall Sconce (Right)',    emoji: '🕯️', cost: 600,  income: 200,  pos: [10.5,0,2],     build: 'glv2SconceR' },
+      { name: 'Candelabra (Floor)',     emoji: '🕯️', cost: 900,  income: 300,  pos: [-4,0,-5],      build: 'glv2Candelabra' },
+      { name: 'Bedside Lamp',           emoji: '🌙', cost: 500,  income: 160,  pos: [8,0,3.5],      build: 'glv2BedLamp' },
+      // ZONE 3 — BED AREA
+      { name: 'Bed Frame',              emoji: '🛏️', cost: 2000, income: 700,  pos: [7,0,5.5],      build: 'glv2BedFrame' },
+      { name: 'Mattress & Linens',      emoji: '🤍', cost: 800,  income: 260,  pos: [7,0,7.5],      build: 'glv2Mattress' },
+      { name: 'Pink Duvet',             emoji: '💕', cost: 600,  income: 200,  pos: [5,0,7.5],      build: 'glv2Duvet' },
+      { name: 'Throw Pillows',          emoji: '🌸', cost: 400,  income: 140,  pos: [5,0,5.5],      build: 'glv2Pillows' },
+      { name: 'Canopy Frame',           emoji: '👑', cost: 1800, income: 600,  pos: [9,0,5.5],      build: 'glv2CanopyFrame' },
+      { name: 'Canopy Silk',            emoji: '🎀', cost: 1200, income: 400,  pos: [9,0,7.5],      build: 'glv2CanopySilk' },
+      { name: 'Bed Skirt',              emoji: '🌸', cost: 300,  income: 100,  pos: [10.5,0,6.5],   build: 'glv2BedSkirt' },
+      // ZONE 4 — VANITY AREA
+      { name: 'Vanity Table',           emoji: '💄', cost: 2200, income: 750,  pos: [-7,0,3],       build: 'glv2VanityTable' },
+      { name: 'Vanity Mirror',          emoji: '🪞', cost: 1600, income: 550,  pos: [-9.5,0,3],     build: 'glv2VanityMirror' },
+      { name: 'Vanity Stool',           emoji: '💺', cost: 700,  income: 240,  pos: [-6.5,0,0.5],   build: 'glv2VanityStool' },
+      { name: 'Perfume Collection',     emoji: '🧴', cost: 400,  income: 140,  pos: [-10.5,0,1],    build: 'glv2Perfume' },
+      { name: 'Makeup Brushes',         emoji: '💋', cost: 200,  income: 70,   pos: [-10.5,0,3.5],  build: 'glv2Brushes' },
+      { name: 'Hand Mirror',            emoji: '🪞', cost: 250,  income: 90,   pos: [-10.5,0,5.5],  build: 'glv2HandMirror' },
+      { name: 'Jewellery Stand',        emoji: '💍', cost: 500,  income: 170,  pos: [-9,0,0.5],     build: 'glv2JewelStand' },
+      // ZONE 5 — SEATING
+      { name: 'Chaise Lounge',          emoji: '🛋️', cost: 3000, income: 1000, pos: [-3,0,-4],      build: 'glv2Chaise' },
+      { name: 'Armchairs ×2',           emoji: '💺', cost: 1200, income: 400,  pos: [2,0,-4],       build: 'glv2Armchairs' },
+      { name: 'Pouf Ottoman',           emoji: '🌸', cost: 500,  income: 170,  pos: [-1,0,-5.5],    build: 'glv2Pouf' },
+      // ZONE 6 — STORAGE
+      { name: 'Wardrobe',               emoji: '👗', cost: 4000, income: 1300, pos: [10.5,0,-4],    build: 'glv2Wardrobe' },
+      { name: 'Hatbox Tower',           emoji: '🎩', cost: 600,  income: 200,  pos: [8,0,-4],       build: 'glv2Hatboxes' },
+      { name: 'Luggage Trunk',          emoji: '🧳', cost: 700,  income: 240,  pos: [10.5,0,-7],    build: 'glv2Trunk' },
+      { name: 'Bookshelf',              emoji: '📚', cost: 1100, income: 380,  pos: [-10.5,0,-4],   build: 'glv2Bookshelf' },
+      { name: 'Display Cabinet',        emoji: '💎', cost: 2500, income: 850,  pos: [10.5,0,-1],    build: 'glv2DisplayCab' },
+      // ZONE 7 — DECOR & BOTANICALS
+      { name: 'Rose Bouquet (Large)',   emoji: '🌹', cost: 800,  income: 270,  pos: [-5,0,5.5],     build: 'glv2RoseL' },
+      { name: 'Rose Bouquet (Small)',   emoji: '🌸', cost: 400,  income: 140,  pos: [-9.5,0,5.5],   build: 'glv2RoseS' },
+      { name: 'Potted Orchid',          emoji: '🌺', cost: 600,  income: 200,  pos: [1.5,0,9],      build: 'glv2Orchid' },
+      { name: 'Ivy Garland',            emoji: '🌿', cost: 350,  income: 120,  pos: [6,0,3],        build: 'glv2Ivy' },
+      { name: 'Wall Art — Portrait',    emoji: '🖼️', cost: 1400, income: 470,  pos: [-10.5,0,-1.5], build: 'glv2PortraitArt' },
+      { name: 'Wall Art — Floral',      emoji: '🌸', cost: 900,  income: 300,  pos: [10.5,0,2.5],   build: 'glv2FloralArt' },
+      { name: 'Decorative Clock',       emoji: '🕐', cost: 700,  income: 240,  pos: [2.5,0,-8],     build: 'glv2Clock' },
+      // ZONE 8 — FINISHING TOUCHES
+      { name: 'Side Tables ×2',         emoji: '🪑', cost: 800,  income: 270,  pos: [8.5,0,0.5],    build: 'glv2SideTables' },
+      { name: 'Fireplace Surround',     emoji: '🔥', cost: 5000, income: 1600, pos: [-10.5,0,-8.5], build: 'glv2Fireplace' },
+      { name: 'Mantle Décor Set',       emoji: '✨', cost: 1000, income: 340,  pos: [-8.5,0,-8.5],  build: 'glv2MantleDecor' },
+      { name: "Glinda's Wand Stand",    emoji: '🪄', cost: 8000, income: 2500, pos: [-2.5,0,-7],    build: 'glv2WandStand' }
     ]
   },
   emerald_city: {
@@ -837,6 +884,16 @@ const Scene3D = {
     this.clearScene();
     const w = WORLDS[worldKey];
     this.scene.background = new THREE.Color(w.sky);
+
+    if (w.interior) {
+      // Interior room — no fog, no ground plane, no sky particles
+      const ambient = new THREE.AmbientLight(0xFFF0E8, 0.8);
+      this.scene.add(ambient);
+      const fill = new THREE.DirectionalLight(0xFFE4C8, 0.5);
+      fill.position.set(5, 8, 5);
+      this.scene.add(fill);
+      this.buildInteriorRoom(w);
+    } else {
     this.scene.fog = new THREE.Fog(w.fog.color, w.fog.near, w.fog.far);
 
     // Lights
@@ -875,6 +932,7 @@ const Scene3D = {
 
     // Star/sparkle particles in sky
     this.addAtmosphereParticles(w);
+    } // end exterior-only block
 
     // World group for buildings & pads
     this.worldGroup = new THREE.Group();
@@ -906,6 +964,117 @@ const Scene3D = {
     this.scene.add(this.player);
   },
 
+  buildInteriorRoom(w) {
+    const r = w.room;
+    const hw = r.width / 2, hd = r.depth / 2, ht = r.height;
+
+    // Floor — warm honey-gold parquet
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0xC8A05A, roughness: 0.45, metalness: 0.08 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(r.width, r.depth), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+    // Herringbone accent strips
+    const stripMat = new THREE.MeshStandardMaterial({ color: 0xB08840, roughness: 0.55 });
+    for (let i = -9; i <= 9; i++) {
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.3, r.depth), stripMat);
+      strip.rotation.x = -Math.PI / 2;
+      strip.position.set(i * 1.25, 0.004, 0);
+      this.scene.add(strip);
+    }
+
+    // Ceiling — pale ivory
+    const ceilMat = new THREE.MeshStandardMaterial({ color: 0xFFF8F5, roughness: 0.9 });
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(r.width, r.depth), ceilMat);
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.y = ht;
+    this.scene.add(ceil);
+    // Chandelier medallion
+    const medallion = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.08, 20), new THREE.MeshStandardMaterial({ color: 0xFFF0EC, roughness: 0.7 }));
+    medallion.position.set(0, ht - 0.04, 0);
+    this.scene.add(medallion);
+
+    // Wall material
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xF2D4CC, roughness: 0.88 });
+    const wainMat = new THREE.MeshStandardMaterial({ color: 0xE8C4BA, roughness: 0.9 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xFFF5F0, roughness: 0.7 });
+
+    // Back wall (+Z) — has windows
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(r.width, ht, 0.2), wallMat);
+    backWall.position.set(0, ht / 2, hd);
+    this.scene.add(backWall);
+    // Back wainscoting
+    const bw = new THREE.Mesh(new THREE.BoxGeometry(r.width, 1.2, 0.22), wainMat);
+    bw.position.set(0, 0.6, hd);
+    this.scene.add(bw);
+
+    // Front wall (-Z)
+    const frontWall = new THREE.Mesh(new THREE.BoxGeometry(r.width, ht, 0.2), wallMat);
+    frontWall.position.set(0, ht / 2, -hd);
+    this.scene.add(frontWall);
+    const fw = new THREE.Mesh(new THREE.BoxGeometry(r.width, 1.2, 0.22), wainMat);
+    fw.position.set(0, 0.6, -hd);
+    this.scene.add(fw);
+
+    // Left wall (-X)
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, ht, r.depth), wallMat);
+    leftWall.position.set(-hw, ht / 2, 0);
+    this.scene.add(leftWall);
+    const lw = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.2, r.depth), wainMat);
+    lw.position.set(-hw, 0.6, 0);
+    this.scene.add(lw);
+
+    // Right wall (+X)
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, ht, r.depth), wallMat);
+    rightWall.position.set(hw, ht / 2, 0);
+    this.scene.add(rightWall);
+    const rw = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.2, r.depth), wainMat);
+    rw.position.set(hw, 0.6, 0);
+    this.scene.add(rw);
+
+    // Art Deco crown trim along all 4 walls
+    const trimH = 0.28, trimD = 0.28;
+    const backTrim = new THREE.Mesh(new THREE.BoxGeometry(r.width + 0.4, trimH, trimD), trimMat);
+    backTrim.position.set(0, ht - trimH / 2, hd - trimD / 2);
+    this.scene.add(backTrim);
+    const frontTrim = backTrim.clone(); frontTrim.position.z = -(hd - trimD / 2);
+    this.scene.add(frontTrim);
+    const leftTrim = new THREE.Mesh(new THREE.BoxGeometry(trimD, trimH, r.depth + 0.4), trimMat);
+    leftTrim.position.set(-hw + trimD / 2, ht - trimH / 2, 0);
+    this.scene.add(leftTrim);
+    const rightTrim = leftTrim.clone(); rightTrim.position.x = hw - trimD / 2;
+    this.scene.add(rightTrim);
+
+    // Two arched windows on back wall (amber emissive panes)
+    const winMat = new THREE.MeshStandardMaterial({ color: 0xFFD4A0, emissive: 0xFFD4A0, emissiveIntensity: 0.55, transparent: true, opacity: 0.85 });
+    const winFrameMat = new THREE.MeshStandardMaterial({ color: 0xE8C090, roughness: 0.5 });
+    for (const wx of [-3.5, 3.5]) {
+      // Window pane
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 3.6), winMat);
+      pane.position.set(wx, 3.4, hd - 0.12);
+      this.scene.add(pane);
+      // Arch top (semi-circle)
+      const arch = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.2, 16, 1, false, 0, Math.PI), winFrameMat);
+      arch.rotation.z = Math.PI / 2;
+      arch.position.set(wx, 5.3, hd - 0.09);
+      this.scene.add(arch);
+      // Frame sides
+      for (const side of [-0.95, 0.95]) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.6, 0.12), winFrameMat);
+        frame.position.set(wx + side, 3.4, hd - 0.09);
+        this.scene.add(frame);
+      }
+      // Window glow light
+      const winLight = new THREE.PointLight(0xFFD4A0, 0.9, 14);
+      winLight.position.set(wx, 3.5, hd - 1.5);
+      this.scene.add(winLight);
+    }
+    // Soft ambient glow for interior
+    const roomGlow = new THREE.PointLight(0xFFE8D8, 0.4, 30);
+    roomGlow.position.set(0, 4.5, 0);
+    this.scene.add(roomGlow);
+  },
+
   addAtmosphereParticles(world) {
     // Simple floating particles based on world
     const count = 60;
@@ -930,48 +1099,50 @@ const Scene3D = {
   },
 
   refreshBuyPad() {
-    // Remove old pad
+    // Remove old pads
     this.buyPads.forEach(p => this.worldGroup.remove(p.group));
     this.buyPads = [];
 
     const worldKey = state.currentWorld;
     const w = WORLDS[worldKey];
     const owned = new Set(state.worlds[worldKey].owned || []);
-    const nextIdx = w.buildings.findIndex((_, i) => !owned.has(i));
-    if (nextIdx === -1) return; // world complete
 
-    const b = w.buildings[nextIdx];
+    if (w.allPadsVisible) {
+      // Interior mode: show all unpurchased pads simultaneously
+      w.buildings.forEach((b, idx) => {
+        if (!owned.has(idx)) this._spawnBuyPad(b, idx, w);
+      });
+    } else {
+      // Outdoor mode: show only the next sequential pad
+      const nextIdx = w.buildings.findIndex((_, i) => !owned.has(i));
+      if (nextIdx === -1) return;
+      this._spawnBuyPad(w.buildings[nextIdx], nextIdx, w);
+    }
+  },
+
+  _spawnBuyPad(b, idx, w) {
     const adjCost = Math.round(b.cost * charMult('cost', 1));
+    const padRadius = 1.4;
+    const padColor   = w.padColor   || 0x34c87a;
+    const padEmissive= w.padEmissive|| 0x0c8040;
+    const rimColor   = w.rimColor   || 0xb6ffcf;
 
-    // Pad: a glowing green platform
     const padGroup = new THREE.Group();
-    const padRadius = 1.6;
-    const padGeo = new THREE.CylinderGeometry(padRadius, padRadius, 0.2, 24);
-    const padMat = new THREE.MeshStandardMaterial({
-      color: 0x34c87a,
-      emissive: 0x0c8040,
-      emissiveIntensity: 0.6,
-      roughness: 0.4
-    });
-    const pad = new THREE.Mesh(padGeo, padMat);
-    pad.position.y = 0.1;
+    const padMat = new THREE.MeshStandardMaterial({ color: padColor, emissive: padEmissive, emissiveIntensity: 0.6, roughness: 0.4 });
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(padRadius, padRadius, 0.18, 24), padMat);
+    pad.position.y = 0.09;
     pad.receiveShadow = true;
     padGroup.add(pad);
 
-    // Glowing rim
-    const rimGeo = new THREE.TorusGeometry(padRadius + 0.05, 0.08, 8, 24);
-    const rimMat = new THREE.MeshBasicMaterial({ color: 0xb6ffcf });
-    const rim = new THREE.Mesh(rimGeo, rimMat);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(padRadius + 0.05, 0.07, 8, 24), new THREE.MeshBasicMaterial({ color: rimColor }));
     rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.2;
+    rim.position.y = 0.18;
     padGroup.add(rim);
 
-    // Glow light
-    const padLight = new THREE.PointLight(0x34c87a, 1.2, 8);
+    const padLight = new THREE.PointLight(padColor, 0.9, 7);
     padLight.position.y = 1.5;
     padGroup.add(padLight);
 
-    // Price sprite (floating)
     const priceSprite = this.makePriceSprite(b.name, adjCost, b.emoji);
     priceSprite.position.y = 3;
     padGroup.add(priceSprite);
@@ -979,9 +1150,7 @@ const Scene3D = {
     padGroup.position.set(b.pos[0], 0, b.pos[2]);
     this.worldGroup.add(padGroup);
 
-    this.buyPads.push({
-      group: padGroup, index: nextIdx, priceSprite, cost: adjCost, pad, rim, padLight, baseY: 3
-    });
+    this.buyPads.push({ group: padGroup, index: idx, priceSprite, cost: adjCost, pad, rim, padLight, baseY: 3 });
   },
 
   makePriceSprite(name, cost, emoji) {
@@ -1109,10 +1278,10 @@ const Scene3D = {
       if (this.player.userData.animate) this.player.userData.animate(this.clock.getElapsedTime(), false);
     }
 
-    // Clamp player to ground area
-    const B = 38;
-    this.player.position.x = Math.max(-B, Math.min(B, this.player.position.x));
-    this.player.position.z = Math.max(-B, Math.min(B, this.player.position.z));
+    // Clamp player to world bounds (interior worlds use tighter bounds)
+    const _wb = (WORLDS[state.currentWorld] && WORLDS[state.currentWorld].playerBounds) || { x: 38, z: 38 };
+    this.player.position.x = Math.max(-_wb.x, Math.min(_wb.x, this.player.position.x));
+    this.player.position.z = Math.max(-_wb.z, Math.min(_wb.z, this.player.position.z));
 
     // Update camera to follow player
     const targetX = this.player.position.x - Math.sin(this.cameraAngle) * this.cameraDistance;
@@ -1127,7 +1296,14 @@ const Scene3D = {
     this.buyPads.forEach(p => {
       p.priceSprite.position.y = p.baseY + Math.sin(t * 2) * 0.2;
       p.rim.scale.set(1 + Math.sin(t*3)*0.05, 1, 1 + Math.sin(t*3)*0.05);
-      p.padLight.intensity = 1.2 + Math.sin(t*3)*0.3;
+      p.padLight.intensity = 0.9 + Math.sin(t*3)*0.25;
+    });
+
+    // Animate wand stand pulsing pink light
+    this.buildingGroups.forEach(bg => {
+      if (bg.userData.wandLight) {
+        bg.userData.wandLight.intensity = 1.0 + Math.sin(t * 2.5) * 0.7;
+      }
     });
 
     // Animate mailbox flag
@@ -1847,206 +2023,581 @@ const BuildingBuilder = {
     group.add(light);
   },
 
-  // ============ GLINDA'S PALACE ============
-  glindaPath(group) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xf7b5d8, roughness: 0.8 });
-    for (let i = 0; i < 7; i++) {
-      const tile = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 16), mat);
-      tile.position.set(0, 0.05, i*1.3 - 3.5);
-      group.add(tile);
-    }
-    // Pink petals along sides
-    for (let i = 0; i < 20; i++) {
-      const p = new THREE.Mesh(new THREE.CircleGeometry(0.1 + Math.random()*0.08, 5), new THREE.MeshStandardMaterial({ color: 0xff9cd6, side: THREE.DoubleSide }));
-      p.position.set((Math.random() > 0.5 ? 1.2 : -1.2) + (Math.random()-0.5)*0.5, 0.06, (Math.random()-0.5)*8);
-      p.rotation.x = -Math.PI/2;
-      group.add(p);
-    }
+  // ============ GLINDA'S BUBBLE PALACE v2 — INTERIOR ============
+  // Zone 1 — Foundation
+  glv2Rug1(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xD4507A, roughness: 0.9 });
+    const rug = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.05, 32), mat);
+    rug.scale.set(1, 1, 0.65);
+    rug.position.y = 0.03;
+    g.add(rug);
+    const border = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.1, 6, 40), new THREE.MeshStandardMaterial({ color: 0xC03060 }));
+    border.rotation.x = Math.PI / 2;
+    border.scale.set(1, 1, 0.65);
+    border.position.y = 0.04;
+    g.add(border);
   },
-  glindaBoudoir(group) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xff9cd6 });
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 2.8), mat);
-    wall.position.y = 1.1; wall.castShadow = true;
-    group.add(wall);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0xc03e8f }));
-    roof.position.y = 2.8;
-    group.add(roof);
-    // Vanity mirror
-    const mirror = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.1), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe8f2, emissiveIntensity: 0.5, metalness: 0.7 }));
-    mirror.position.set(0, 1.4, 1.41);
-    group.add(mirror);
-    // Frame
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.7 });
-    const frameT = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 0.05), frameMat);
-    frameT.position.set(0, 1.95, 1.42); group.add(frameT);
-    const frameB = frameT.clone(); frameB.position.y = 0.85; group.add(frameB);
-    const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.2, 0.05), frameMat);
-    frameL.position.set(-0.45, 1.4, 1.42); group.add(frameL);
-    const frameR = frameL.clone(); frameR.position.x = 0.45; group.add(frameR);
+  glv2Rug2(g) {
+    const border = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.3), new THREE.MeshStandardMaterial({ color: 0xFFB8C0 }));
+    border.rotation.x = -Math.PI / 2; border.position.y = 0.02; g.add(border);
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.0), new THREE.MeshStandardMaterial({ color: 0xFFF0E8, roughness: 0.9 }));
+    rug.rotation.x = -Math.PI / 2; rug.position.y = 0.03; g.add(rug);
   },
-  glindaTiara(group) {
-    // Display stands
-    const mat = new THREE.MeshStandardMaterial({ color: 0xff9cd6 });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.3, 1.8), mat);
-    base.position.y = 0.15;
-    group.add(base);
-    for (let i = 0; i < 3; i++) {
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 8), mat);
-      pillar.position.set(-0.8 + i*0.8, 0.8, 0);
-      group.add(pillar);
-      // Tiara
-      const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.04, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.8, emissive: 0xffd76a, emissiveIntensity: 0.3 }));
-      tiara.position.set(-0.8 + i*0.8, 1.4, 0);
-      tiara.rotation.z = Math.PI;
-      group.add(tiara);
-      const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: [0xff9cd6, 0xd080ff, 0x80d0ff][i], emissive: [0xff9cd6, 0xd080ff, 0x80d0ff][i], emissiveIntensity: 0.5 }));
-      jewel.position.set(-0.8 + i*0.8, 1.42, 0.2);
-      group.add(jewel);
-    }
-    // Glass case
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.8, 1.5), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.15 }));
-    glass.position.y = 1.2;
-    group.add(glass);
+  glv2LaceL(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFFAFA, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.8), mat);
+    panel.position.set(0, 2.8, 0); g.add(panel);
   },
-  glindaDress(group) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(3, 2.8, 2), new THREE.MeshStandardMaterial({ color: 0xffc0e0 }));
-    wall.position.y = 1.4;
-    group.add(wall);
-    // Dress forms (mannequins with pink cones)
-    const colors = [0xff9cd6, 0xffffff, 0xd080ff];
-    for (let i = 0; i < 3; i++) {
-      const form = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.5, 12), new THREE.MeshStandardMaterial({ color: colors[i], emissive: colors[i], emissiveIntensity: 0.1 }));
-      form.position.set(-1 + i*1, 0.75, 1.2);
-      group.add(form);
-      // Head
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf0d0a0 }));
-      head.position.set(-1 + i*1, 1.75, 1.2);
-      group.add(head);
+  glv2LaceR(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFFAFA, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.8), mat);
+    panel.position.set(0, 2.8, 0); g.add(panel);
+  },
+  glv2DrapesL(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xC4407A, roughness: 0.85 });
+    for (const sx of [-0.9, 0.9]) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.2, 0.15), mat);
+      panel.position.set(sx, 2.8, 0); g.add(panel);
     }
   },
-  glindaCandy(group) {
-    // Lollipop flowers
-    const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a9a4a });
-    const colors = [0xff9cd6, 0xff4a8a, 0xffd76a, 0xd080ff, 0xffffff];
+  glv2DrapesR(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xC4407A, roughness: 0.85 });
+    for (const sx of [-0.9, 0.9]) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.2, 0.15), mat);
+      panel.position.set(sx, 2.8, 0); g.add(panel);
+    }
+  },
+  // Zone 2 — Lighting
+  glv2Chandelier(g) {
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7, roughness: 0.2 });
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 4.5, 8), goldMat);
+    stem.position.y = 3.75; g.add(stem);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7, emissive: 0xFFE4A0, emissiveIntensity: 0.4 });
+    for (const [r, y] of [[1.3, 2.2], [0.9, 2.8], [0.5, 3.3]]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 8, 28), ringMat);
+      ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring);
+    }
+    const crystalMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.82, emissive: 0xFFE4A0, emissiveIntensity: 0.4 });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), crystalMat);
+      drop.position.set(Math.cos(a) * 1.2, 1.9, Math.sin(a) * 1.2); g.add(drop);
+    }
     for (let i = 0; i < 8; i++) {
-      const x = (Math.random()-0.5) * 3;
-      const z = (Math.random()-0.5) * 3;
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), stemMat);
-      stem.position.set(x, 0.5, z);
-      group.add(stem);
-      const flower = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), new THREE.MeshStandardMaterial({ color: colors[i%5], emissive: colors[i%5], emissiveIntensity: 0.3 }));
-      flower.position.set(x, 1.1, z);
-      group.add(flower);
+      const a = (i / 8) * Math.PI * 2;
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), crystalMat);
+      drop.position.set(Math.cos(a) * 0.8, 2.55, Math.sin(a) * 0.8); g.add(drop);
     }
+    const light = new THREE.PointLight(0xFFE4A0, 1.8, 16);
+    light.position.y = 2.2; g.add(light);
   },
-  glindaFountain(group) {
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.5, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.2 }));
-    base.position.y = 0.25;
-    group.add(base);
-    // Water
-    const water = new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), new THREE.MeshStandardMaterial({ color: 0xff9cd6, transparent: true, opacity: 0.7, emissive: 0xff9cd6, emissiveIntensity: 0.3 }));
-    water.position.y = 0.5; water.rotation.x = -Math.PI/2;
-    group.add(water);
-    // Tiered center
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.4, 1.5, 10), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.6 }));
-    pillar.position.y = 1.25;
-    group.add(pillar);
-    // Top bowl
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.3, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    bowl.position.y = 2.1;
-    group.add(bowl);
-    // Bubbles rising
-    for (let i = 0; i < 8; i++) {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.15 + Math.random()*0.1, 10, 10), new THREE.MeshStandardMaterial({ color: 0xff9cd6, transparent: true, opacity: 0.5 }));
-      b.position.set((Math.random()-0.5)*0.8, 2.5 + i*0.3, (Math.random()-0.5)*0.8);
-      group.add(b);
-    }
-    const light = new THREE.PointLight(0xff9cd6, 1, 8);
-    light.position.y = 2;
-    group.add(light);
+  glv2SconceL(g) {
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.6 });
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.25), goldMat);
+    bracket.position.set(0.15, 2.0, 0); g.add(bracket);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8), goldMat);
+    arm.rotation.z = Math.PI / 2; arm.position.set(0.42, 2.1, 0); g.add(arm);
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xFFF5E8 }));
+    candle.position.set(0.67, 2.21, 0); g.add(candle);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), new THREE.MeshStandardMaterial({ color: 0xFFAE40, emissive: 0xFFAE40, emissiveIntensity: 0.9 }));
+    flame.position.set(0.67, 2.38, 0); g.add(flame);
+    const light = new THREE.PointLight(0xFFAE40, 0.65, 5);
+    light.position.set(0.67, 2.4, 0); g.add(light);
   },
-  glindaParlor(group) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffb8e0 });
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(3.5, 3, 3), mat);
-    wall.position.y = 1.5;
-    group.add(wall);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.3, 3.3), new THREE.MeshStandardMaterial({ color: 0xc03e8f }));
-    roof.position.y = 3.15;
-    group.add(roof);
-    // Heart window
-    for (let i = -1; i <= 1; i += 2) {
-      const h = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xff4a7a, emissive: 0xff4a7a, emissiveIntensity: 0.4 }));
-      h.position.set(i*0.8, 2, 1.51);
-      group.add(h);
-    }
-    // Popular sign (use emoji or star)
-    const star = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.5 }));
-    star.position.set(0, 3.6, 0);
-    group.add(star);
+  glv2SconceR(g) {
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.6 });
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.25), goldMat);
+    bracket.position.set(-0.15, 2.0, 0); g.add(bracket);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8), goldMat);
+    arm.rotation.z = Math.PI / 2; arm.position.set(-0.42, 2.1, 0); g.add(arm);
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xFFF5E8 }));
+    candle.position.set(-0.67, 2.21, 0); g.add(candle);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), new THREE.MeshStandardMaterial({ color: 0xFFAE40, emissive: 0xFFAE40, emissiveIntensity: 0.9 }));
+    flame.position.set(-0.67, 2.38, 0); g.add(flame);
+    const light = new THREE.PointLight(0xFFAE40, 0.65, 5);
+    light.position.set(-0.67, 2.4, 0); g.add(light);
   },
-  glindaBallroom(group) {
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 3, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.3 }));
-    base.position.y = 1.5;
-    group.add(base);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xff9cd6, metalness: 0.3, emissive: 0xff9cd6, emissiveIntensity: 0.2 }));
-    dome.position.y = 3;
-    group.add(dome);
-    // Chandelier
-    const c = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xffd76a, emissiveIntensity: 0.8 }));
-    c.position.y = 2.5;
-    group.add(c);
-    // Diamonds dangling
-    for (let i = 0; i < 8; i++) {
-      const a = (i/8) * Math.PI * 2;
-      const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.5 }));
-      d.position.set(Math.cos(a) * 0.5, 2.2, Math.sin(a) * 0.5);
-      group.add(d);
-    }
-    const light = new THREE.PointLight(0xffd76a, 1.5, 12);
-    light.position.y = 2.5;
-    group.add(light);
-  },
-  glindaWands(group) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(3, 2.8, 2), new THREE.MeshStandardMaterial({ color: 0xff9cd6 }));
-    wall.position.y = 1.4;
-    group.add(wall);
-    // Wand display
-    const colors = [0xffd76a, 0xff9cd6, 0xd080ff, 0xb0ffb0, 0xffb84a];
+  glv2Candelabra(g) {
+    const silvMat = new THREE.MeshStandardMaterial({ color: 0xC8C8C8, metalness: 0.7, roughness: 0.3 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.1, 14), silvMat);
+    base.position.y = 0.05; g.add(base);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.55, 8), silvMat);
+    stem.position.y = 0.88; g.add(stem);
     for (let i = 0; i < 5; i++) {
-      const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), new THREE.MeshStandardMaterial({ color: 0xf5ecd6 }));
-      wand.position.set(-1 + i*0.5, 1.5, 1.1);
-      group.add(wand);
-      // Star tip
-      const star = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshStandardMaterial({ color: colors[i], emissive: colors[i], emissiveIntensity: 0.8 }));
-      star.position.set(-1 + i*0.5, 2.05, 1.1);
-      group.add(star);
+      const a = (i / 5) * Math.PI * 2;
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 6), silvMat);
+      arm.rotation.z = Math.PI / 3.5;
+      const ox = Math.cos(a) * 0.4, oz = Math.sin(a) * 0.4;
+      arm.position.set(ox * 0.55, 1.7, oz * 0.55); arm.lookAt(ox, 2.0, oz); g.add(arm);
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xFFF0E0 }));
+      candle.position.set(ox, 1.95, oz); g.add(candle);
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), new THREE.MeshBasicMaterial({ color: 0xFFAE40 }));
+      flame.position.set(ox, 2.12, oz); g.add(flame);
+    }
+    const light = new THREE.PointLight(0xFFAE40, 0.85, 6);
+    light.position.y = 2.1; g.add(light);
+  },
+  glv2BedLamp(g) {
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.5 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 12), goldMat);
+    base.position.y = 0.73; g.add(base);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.52, 8), goldMat);
+    post.position.y = 1.0; g.add(post);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.42, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xFFB8D4, side: THREE.DoubleSide }));
+    shade.position.y = 1.28; g.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshStandardMaterial({ color: 0xFFE4A0, emissive: 0xFFE4A0, emissiveIntensity: 0.9 }));
+    bulb.position.y = 1.18; g.add(bulb);
+    const light = new THREE.PointLight(0xFFE4C0, 0.55, 5);
+    light.position.y = 1.18; g.add(light);
+  },
+  // Zone 3 — Bed Area
+  glv2BedFrame(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xD4A0A0, metalness: 0.15, roughness: 0.55 });
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.28, 3.8), mat);
+    frame.position.y = 0.14; g.add(frame);
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.0, 0.2), mat);
+    hb.position.set(0, 1.4, 1.95); g.add(hb);
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xD4A0A0, metalness: 0.15 });
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.1, 8, 18, Math.PI), archMat);
+    arch.rotation.z = Math.PI / 2; arch.position.set(0, 2.5, 1.95); g.add(arch);
+    const fb = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.75, 0.2), mat);
+    fb.position.set(0, 0.52, -1.95); g.add(fb);
+    for (const [px, pz] of [[-1.15,-1.85],[1.15,-1.85],[-1.15,1.85],[1.15,1.85]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.25, 8), mat);
+      leg.position.set(px, 0, pz); g.add(leg);
     }
   },
-  glindaTower(group) {
-    // Main spire
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 2.5, 16), new THREE.MeshStandardMaterial({ color: 0xffc8e6 }));
-    base.position.y = 1.25; base.castShadow = true;
-    group.add(base);
-    const mid = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, 2.5, 16), new THREE.MeshStandardMaterial({ color: 0xff9cd6 }));
-    mid.position.y = 3.75;
-    group.add(mid);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 2, 16), new THREE.MeshStandardMaterial({ color: 0xff4a8a }));
-    top.position.y = 6;
-    group.add(top);
-    // Dome
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xc03e8f, metalness: 0.4 }));
-    dome.position.y = 7;
-    group.add(dome);
-    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.5, 10), new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.7 }));
-    spire.position.y = 8.25;
-    group.add(spire);
-    // Glowing bubble on top
-    const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshStandardMaterial({ color: 0xff9cd6, transparent: true, opacity: 0.7, emissive: 0xff9cd6, emissiveIntensity: 1 }));
-    bubble.position.y = 9.3;
-    group.add(bubble);
-    const light = new THREE.PointLight(0xff9cd6, 2, 16);
-    light.position.y = 9;
-    group.add(light);
+  glv2Mattress(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFF5F5, roughness: 0.9 });
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 3.4), mat);
+    mattress.position.y = 0.5; g.add(mattress);
+  },
+  glv2Duvet(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFB8D4, roughness: 0.95 });
+    const duvet = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 2.8), mat);
+    duvet.position.y = 0.82; g.add(duvet);
+  },
+  glv2Pillows(g) {
+    const cols = [0xFFB8D4, 0xFFF5F5, 0xFFD0E8, 0xF0B0C8];
+    for (let i = 0; i < 4; i++) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.36), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.9 }));
+      p.position.set(-0.78 + i * 0.52, 0.88, 0); g.add(p);
+    }
+  },
+  glv2CanopyFrame(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xD4A0A0, metalness: 0.3 });
+    for (const [px,pz] of [[-1.2,-1.85],[1.2,-1.85],[-1.2,1.85],[1.2,1.85]]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.2, 8), mat);
+      post.position.set(px, 1.6, pz); g.add(post);
+    }
+    for (const [x1,x2,y,z] of [[-1.2,1.2,3.2,-1.85],[-1.2,1.2,3.2,1.85]]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.06, 0.06), mat);
+      bar.position.set(0, y, z); g.add(bar);
+    }
+    for (const [x, z1, z2] of [[-1.2,-1.85,1.85],[1.2,-1.85,1.85]]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 3.75), mat);
+      bar.position.set(x, 3.2, 0); g.add(bar);
+    }
+  },
+  glv2CanopySilk(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFD0E8, transparent: true, opacity: 0.7, side: THREE.DoubleSide });
+    for (const z of [-1.85, 1.85]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.2), mat);
+      p.position.set(0, 1.6, z); g.add(p);
+    }
+    for (const x of [-1.2, 1.2]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(3.75, 3.2), mat);
+      p.rotation.y = Math.PI / 2; p.position.set(x, 1.6, 0); g.add(p);
+    }
+  },
+  glv2BedSkirt(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xD4709A, roughness: 0.9 });
+    const skirt = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.38), mat);
+    skirt.rotation.x = -Math.PI / 2; skirt.position.y = 0.02; g.add(skirt);
+  },
+  // Zone 4 — Vanity Area
+  glv2VanityTable(g) {
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, roughness: 0.5 });
+    const topMat  = new THREE.MeshStandardMaterial({ color: 0xC89050, roughness: 0.45 });
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 1.0), topMat);
+    top.position.y = 0.75; g.add(top);
+    for (const sx of [-0.55, 0.55]) {
+      const dr = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.24, 0.05), new THREE.MeshStandardMaterial({ color: 0xBC8040 }));
+      dr.position.set(sx, 0.52, 0.47); g.add(dr);
+      const kn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.8 }));
+      kn.position.set(sx, 0.52, 0.52); g.add(kn);
+    }
+    for (const [lx, lz] of [[-0.92,-0.44],[-0.92,0.44],[0.92,-0.44],[0.92,0.44]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.76, 8), woodMat);
+      leg.position.set(lx, 0.38, lz); g.add(leg);
+    }
+  },
+  glv2VanityMirror(g) {
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7, roughness: 0.25 });
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.75, 1.2), frameMat);
+    frame.position.set(0.06, 1.85, 0); g.add(frame);
+    const mirror = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.55), new THREE.MeshStandardMaterial({ color: 0xEEF4FA, metalness: 0.85, roughness: 0.08 }));
+    mirror.rotation.y = -Math.PI / 2; mirror.position.set(0.13, 1.85, 0); g.add(mirror);
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.75, 0.28), frameMat);
+    stand.position.set(0.05, 0.38, 0); g.add(stand);
+  },
+  glv2VanityStool(g) {
+    const cushMat = new THREE.MeshStandardMaterial({ color: 0xFFB0CC, roughness: 0.8 });
+    const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.22, 16), cushMat);
+    cushion.position.y = 0.46; g.add(cushion);
+    const legMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7 });
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 6), legMat);
+      leg.position.set(Math.cos(a) * 0.32, 0.22, Math.sin(a) * 0.32); g.add(leg);
+    }
+  },
+  glv2Perfume(g) {
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.42), new THREE.MeshStandardMaterial({ color: 0xD4A060 }));
+    base.rotation.x = -Math.PI / 2; base.position.y = 0.75; g.add(base);
+    const cols = [0xFF80C0, 0xD4A030, 0xFFB8D4, 0xC0C0FF, 0xFFD0A0];
+    for (let i = 0; i < 5; i++) {
+      const h = 0.18 + i * 0.055, r = 0.055 + (i%2) * 0.018;
+      const bot = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.8, h, 8), new THREE.MeshStandardMaterial({ color: cols[i], transparent: true, opacity: 0.82, metalness: 0.2 }));
+      bot.position.set(-0.24 + i * 0.12, 0.75 + h / 2, 0); g.add(bot);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.055, 8), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.8 }));
+      cap.position.set(-0.24 + i * 0.12, 0.75 + h + 0.028, 0); g.add(cap);
+    }
+  },
+  glv2Brushes(g) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.24, 10), new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.5 }));
+    cup.position.y = 0.87; g.add(cup);
+    const cols = [0xF5C0A0, 0xFFE8D0, 0xD4A060, 0xC8C0B8, 0xFFB8C8];
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.55, 6), new THREE.MeshStandardMaterial({ color: 0xD4A030 }));
+      handle.position.set(Math.cos(a) * 0.065, 1.27, Math.sin(a) * 0.065); g.add(handle);
+      const bristle = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 6), new THREE.MeshStandardMaterial({ color: cols[i] }));
+      bristle.position.set(Math.cos(a) * 0.065, 1.58, Math.sin(a) * 0.065); g.add(bristle);
+    }
+  },
+  glv2HandMirror(g) {
+    const fMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7 });
+    const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.045, 18), fMat);
+    frame.scale.z = 0.8; frame.position.y = 0.75; g.add(frame);
+    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.046, 18), new THREE.MeshStandardMaterial({ color: 0xE8F2FA, metalness: 0.88, roughness: 0.06 }));
+    face.scale.z = 0.8; face.position.y = 0.77; g.add(face);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.34, 8), fMat);
+    handle.rotation.z = Math.PI / 2; handle.position.set(-0.38, 0.76, 0); g.add(handle);
+  },
+  glv2JewelStand(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7, roughness: 0.25 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.32), mat);
+    base.position.y = 0.76; g.add(base);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.52, 8), mat);
+    stem.position.y = 1.04; g.add(stem);
+    const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.04, 0.04), mat);
+    bar1.position.y = 1.3; g.add(bar1);
+    const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 0.04), mat);
+    bar2.position.y = 1.14; g.add(bar2);
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.01, 6, 12), new THREE.MeshStandardMaterial({ color: 0xFFD0A0, metalness: 0.85 }));
+      ring.position.set(-0.12 + i * 0.12, 1.31, 0.01); g.add(ring);
+    }
+  },
+  // Zone 5 — Seating
+  glv2Chaise(g) {
+    const vMat = new THREE.MeshStandardMaterial({ color: 0xC04070, roughness: 0.88 });
+    const lMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.6 });
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.3, 0.92), vMat);
+    seat.position.y = 0.43; g.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.82, 0.16), vMat);
+    back.position.set(0, 0.88, -0.38); g.add(back);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.95, 14), vMat);
+    arm.rotation.z = Math.PI / 2; arm.position.set(-1.3, 0.58, 0); g.add(arm);
+    for (const [lx,lz] of [[-1.12,-0.37],[-1.12,0.37],[1.12,-0.37],[1.12,0.37]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.028, 0.3, 8), lMat);
+      leg.position.set(lx, 0.15, lz); g.add(leg);
+    }
+  },
+  glv2Armchairs(g) {
+    const cMat = new THREE.MeshStandardMaterial({ color: 0xF0B0C8, roughness: 0.85 });
+    const lMat = new THREE.MeshStandardMaterial({ color: 0x8B5E3C, roughness: 0.7 });
+    for (const sx of [-0.95, 0.95]) {
+      const grp = new THREE.Group(); grp.position.x = sx;
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.26, 0.88), cMat);
+      seat.position.y = 0.44; grp.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.92, 0.15), cMat);
+      back.position.set(0, 0.93, -0.36); grp.add(back);
+      for (const as of [-0.38, 0.38]) {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.88), cMat);
+        arm.position.set(as, 0.7, 0); grp.add(arm);
+      }
+      for (const [lx,lz] of [[-0.34,-0.38],[-0.34,0.38],[0.34,-0.38],[0.34,0.38]]) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.3, 8), lMat);
+        leg.position.set(lx, 0.15, lz); grp.add(leg);
+      }
+      g.add(grp);
+    }
+  },
+  glv2Pouf(g) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFF90B8, roughness: 0.9 });
+    const pouf = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.5, 0.36, 16), mat);
+    pouf.position.y = 0.18; g.add(pouf);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const btn = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 6), new THREE.MeshStandardMaterial({ color: 0xFF5090 }));
+      btn.position.set(Math.cos(a) * 0.26, 0.36, Math.sin(a) * 0.26); g.add(btn);
+    }
+  },
+  // Zone 6 — Storage
+  glv2Wardrobe(g) {
+    const bMat = new THREE.MeshStandardMaterial({ color: 0xF5D8D0, roughness: 0.7 });
+    const tMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.5 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.1, 0.72), bMat);
+    body.position.y = 1.55; g.add(body);
+    const divider = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.9, 0.74), tMat);
+    divider.position.y = 1.55; g.add(divider);
+    for (const sx of [-0.62, 0.62]) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.2, 0.05), new THREE.MeshStandardMaterial({ color: 0xEDC8C0 }));
+      panel.position.set(sx, 1.85, 0.37); g.add(panel);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 8), tMat);
+      knob.position.set(sx > 0 ? -0.24 : 0.24, 1.55, 0.42); g.add(knob);
+    }
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.15, 0.82), tMat);
+    crown.position.y = 3.18; g.add(crown);
+  },
+  glv2Hatboxes(g) {
+    const cols = [0xFF80C0, 0xFFB8D4, 0xC04070, 0xFFD0E8];
+    for (let i = 0; i < 4; i++) {
+      const box = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.29, 14), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.8 }));
+      box.position.y = 0.145 + i * 0.31; g.add(box);
+      const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.028, 6, 16), new THREE.MeshStandardMaterial({ color: 0xFFFFFF }));
+      ribbon.rotation.x = Math.PI / 2; ribbon.position.y = 0.145 + i * 0.31; g.add(ribbon);
+    }
+  },
+  glv2Trunk(g) {
+    const bMat = new THREE.MeshStandardMaterial({ color: 0xF0C8B8, roughness: 0.8 });
+    const gMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.62, 0.82), bMat);
+    body.position.y = 0.31; g.add(body);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.26, 0.82), bMat);
+    lid.position.y = 0.75; g.add(lid);
+    for (const [cx,cy,cz] of [[-0.66,0.35,0.38],[0.66,0.35,0.38],[-0.66,0.35,-0.38],[0.66,0.35,-0.38]]) {
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.64, 0.1), gMat);
+      br.position.set(cx, cy, cz); g.add(br);
+    }
+    const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.06), gMat);
+    clasp.position.set(0, 0.63, 0.42); g.add(clasp);
+  },
+  glv2Bookshelf(g) {
+    const sMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, roughness: 0.6 });
+    for (const sx of [-0.76, 0.76]) {
+      const side = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.55, 0.52), sMat);
+      side.position.set(sx, 1.28, 0); g.add(side);
+    }
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.52, 2.55, 0.05), new THREE.MeshStandardMaterial({ color: 0xC09050 }));
+    back.position.set(0, 1.28, -0.24); g.add(back);
+    const bkCols = [0xC04080, 0xD4A060, 0xFFF5F0, 0x6080C0, 0xE0A040, 0xA06040];
+    for (let s = 0; s < 4; s++) {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.07, 0.52), sMat);
+      shelf.position.y = 0.46 + s * 0.56; g.add(shelf);
+      let bx = -0.62;
+      for (let b = 0; b < 6; b++) {
+        const bw = 0.08 + (b % 3) * 0.02, bh = 0.3 + (b % 2) * 0.14;
+        const book = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.3), new THREE.MeshStandardMaterial({ color: bkCols[(s * 6 + b) % 6] }));
+        book.position.set(bx + bw / 2, 0.54 + s * 0.56 + bh / 2, 0); bx += bw + 0.018; g.add(book);
+      }
+    }
+  },
+  glv2DisplayCab(g) {
+    const fMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.5 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.52, 2.2, 0.62), fMat);
+    body.position.y = 1.1; g.add(body);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.0), new THREE.MeshStandardMaterial({ color: 0xE8F5FF, transparent: true, opacity: 0.28 }));
+    glass.position.set(0, 1.1, 0.32); g.add(glass);
+    for (let s = 0; s < 3; s++) {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.05, 0.52), fMat);
+      shelf.position.y = 0.38 + s * 0.66; g.add(shelf);
+      const cols3 = [0xFFD0A0, 0xFF80C0, 0xA0C0FF];
+      for (let i = 0; i < 3; i++) {
+        const t = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshStandardMaterial({ color: cols3[i], emissive: cols3[i], emissiveIntensity: 0.28 }));
+        t.position.set(-0.24 + i * 0.24, 0.46 + s * 0.66, 0.1); g.add(t);
+      }
+    }
+    const light = new THREE.PointLight(0xFFE4A0, 0.5, 4);
+    light.position.set(0, 1.1, 0.3); g.add(light);
+  },
+  // Zone 7 — Decor & Botanicals
+  glv2RoseL(g) {
+    const vMat = new THREE.MeshStandardMaterial({ color: 0xFFF0E0, roughness: 0.35 });
+    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.62, 12), vMat);
+    vase.position.y = 0.31; g.add(vase);
+    const sCol = new THREE.MeshStandardMaterial({ color: 0x3A6A3A });
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.72, 6), sCol);
+      stem.position.set(Math.cos(a) * 0.08, 0.98, Math.sin(a) * 0.08); g.add(stem);
+      const bCols = [0xD4507A, 0xFF6090, 0xC03060, 0xFF8090];
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: bCols[i % 4] }));
+      bloom.position.set(Math.cos(a) * 0.16, 1.42, Math.sin(a) * 0.16); g.add(bloom);
+    }
+  },
+  glv2RoseS(g) {
+    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.36, 10), new THREE.MeshStandardMaterial({ color: 0xFFF0E0 }));
+    vase.position.y = 0.89; g.add(vase);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.4, 6), new THREE.MeshStandardMaterial({ color: 0x3A6A3A }));
+      stem.position.set(Math.cos(a) * 0.05, 1.17, Math.sin(a) * 0.05); g.add(stem);
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: 0xFFB8D4 }));
+      bloom.position.set(Math.cos(a) * 0.09, 1.4, Math.sin(a) * 0.09); g.add(bloom);
+    }
+  },
+  glv2Orchid(g) {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.32, 12), new THREE.MeshStandardMaterial({ color: 0xFFF5F0, roughness: 0.7 }));
+    pot.position.y = 0.86; g.add(pot);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.028, 8, 16), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7 }));
+    rim.rotation.x = Math.PI / 2; rim.position.y = 1.03; g.add(rim);
+    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 12), new THREE.MeshStandardMaterial({ color: 0x6A4A2A }));
+    soil.position.y = 1.03; g.add(soil);
+    const spike = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x5A8A5A }));
+    spike.position.y = 1.58; g.add(spike);
+    const bMat = new THREE.MeshStandardMaterial({ color: 0xFFFAFA, emissive: 0xFFE8FF, emissiveIntensity: 0.32 });
+    for (let i = 0; i < 4; i++) {
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), bMat);
+      bloom.scale.set(1, 0.42, 1); bloom.position.set(0.06 + i * 0.04, 1.16 + i * 0.25, 0); g.add(bloom);
+      const center = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), new THREE.MeshStandardMaterial({ color: 0xD080FF }));
+      center.position.set(0.06 + i * 0.04, 1.16 + i * 0.25, 0.09); g.add(center);
+    }
+  },
+  glv2Ivy(g) {
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x3A7A3A, side: THREE.DoubleSide });
+    const vine = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.6, 6), new THREE.MeshStandardMaterial({ color: 0x5A8A3A }));
+    vine.rotation.z = Math.PI / 2; vine.position.y = 0.82; g.add(vine);
+    for (let i = 0; i < 11; i++) {
+      const leaf = new THREE.Mesh(new THREE.CircleGeometry(0.1 + (i % 3) * 0.03, 5), leafMat);
+      leaf.position.set(-1.25 + i * 0.25, 0.82 - (i % 3) * 0.18, 0);
+      leaf.rotation.x = -Math.PI / 4; leaf.rotation.z = (i % 2 === 0 ? 0.3 : -0.3); g.add(leaf);
+    }
+  },
+  glv2PortraitArt(g) {
+    const fMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.62, roughness: 0.28 });
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.72, 1.32), fMat);
+    frame.position.set(0.06, 2.0, 0); g.add(frame);
+    const canvas = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.5), new THREE.MeshStandardMaterial({ color: 0xF0C8D0 }));
+    canvas.rotation.y = -Math.PI / 2; canvas.position.set(0.13, 2.0, 0); g.add(canvas);
+    const fig = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.8, 0.3), new THREE.MeshStandardMaterial({ color: 0xFF80A0, emissive: 0xFF8090, emissiveIntensity: 0.18 }));
+    fig.rotation.y = -Math.PI / 2; fig.position.set(0.14, 2.1, 0); g.add(fig);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshStandardMaterial({ color: 0xFFB8D4 }));
+    head.position.set(0.14, 2.68, 0); g.add(head);
+  },
+  glv2FloralArt(g) {
+    const fMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.62 });
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.92, 1.02), fMat);
+    frame.position.set(0.05, 1.82, 0); g.add(frame);
+    const canvas = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.72), new THREE.MeshStandardMaterial({ color: 0xFFF5F0 }));
+    canvas.rotation.y = -Math.PI / 2; canvas.position.set(0.11, 1.82, 0); g.add(canvas);
+    const fCols = [0xFF80C0, 0xD4507A, 0x5A9A3A, 0xFF60A0, 0x80B060];
+    for (let i = 0; i < 8; i++) {
+      const f = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 6), new THREE.MeshStandardMaterial({ color: fCols[i % 5] }));
+      f.position.set(0.12, 1.72 + Math.floor(i / 4) * 0.24, -0.24 + (i % 4) * 0.16); g.add(f);
+    }
+  },
+  glv2Clock(g) {
+    const cMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.62, roughness: 0.28 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.16), cMat);
+    base.position.y = 0.04; g.add(base);
+    for (const [lx] of [[-0.2],[0.2]]) {
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.48, 0.05), cMat);
+      l.position.set(lx, 0.78, 0); g.add(l);
+    }
+    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.16, 24), cMat);
+    face.rotation.x = Math.PI / 2; face.position.y = 1.5; g.add(face);
+    const dial = new THREE.Mesh(new THREE.CircleGeometry(0.38, 24), new THREE.MeshStandardMaterial({ color: 0xFFF8F0 }));
+    dial.position.set(0, 1.5, 0.09); g.add(dial);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 6), cMat);
+      dot.rotation.x = Math.PI / 2; dot.position.set(Math.cos(a) * 0.29, 1.5 + Math.sin(a) * 0.29, 0.1); g.add(dot);
+    }
+    const hMat = new THREE.MeshStandardMaterial({ color: 0x3A3A3A });
+    const hrH = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 0.2), hMat);
+    hrH.position.set(0, 1.5, 0.11); hrH.rotation.z = Math.PI / 5; g.add(hrH);
+    const mnH = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.02, 0.3), hMat);
+    mnH.position.set(0, 1.5, 0.12); mnH.rotation.z = -Math.PI / 2.8; g.add(mnH);
+  },
+  // Zone 8 — Finishing Touches
+  glv2SideTables(g) {
+    const tMat = new THREE.MeshStandardMaterial({ color: 0xF5F0EC, roughness: 0.28, metalness: 0.08 });
+    const pMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.5 });
+    for (const sx of [-0.88, 0.88]) {
+      const grp = new THREE.Group(); grp.position.x = sx;
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.06, 16), tMat);
+      top.position.y = 0.72; grp.add(top);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.12, 0.66, 10), pMat);
+      ped.position.y = 0.36; grp.add(ped);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.05, 16), pMat);
+      base.position.y = 0.025; grp.add(base);
+      g.add(grp);
+    }
+  },
+  glv2Fireplace(g) {
+    const wMat = new THREE.MeshStandardMaterial({ color: 0xFFFAF5, roughness: 0.72 });
+    const gMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.6 });
+    const surround = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.55, 0.52), wMat);
+    surround.position.y = 1.28; g.add(surround);
+    const firebox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 0.62), new THREE.MeshStandardMaterial({ color: 0x1A1A1A }));
+    firebox.position.set(0, 0.72, 0.06); g.add(firebox);
+    const mantel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.11, 0.52), wMat);
+    mantel.position.y = 2.62; g.add(mantel);
+    const inlayT = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.11, 0.07), gMat);
+    inlayT.position.set(0, 2.57, 0.28); g.add(inlayT);
+    for (const lx of [-1.46, 1.46]) {
+      const inlayS = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.44, 0.07), gMat);
+      inlayS.position.set(lx, 1.28, 0.28); g.add(inlayS);
+    }
+    // Flame — orange emissive spheres in firebox
+    const fMat = new THREE.MeshStandardMaterial({ color: 0xFF6020, emissive: 0xFF3800, emissiveIntensity: 0.9, transparent: true, opacity: 0.88 });
+    for (let i = 0; i < 9; i++) {
+      const flm = new THREE.Mesh(new THREE.SphereGeometry(0.1 + (i % 3) * 0.045, 8, 8), fMat.clone());
+      flm.position.set(-0.55 + (i % 3) * 0.55, 0.46 + Math.floor(i / 3) * 0.2, 0.12);
+      flm.scale.y = 1.4 + (i % 3) * 0.3; g.add(flm);
+    }
+    const fireLight = new THREE.PointLight(0xFF5810, 1.3, 8);
+    fireLight.position.set(0, 0.8, 0.35); g.add(fireLight);
+  },
+  glv2MantleDecor(g) {
+    const gMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.72 });
+    for (const sx of [-0.72, 0.72]) {
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.055, 0.42, 8), gMat);
+      stick.position.set(sx, 0.24, 0); g.add(stick);
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.2, 8), new THREE.MeshStandardMaterial({ color: 0xFFFAF0 }));
+      candle.position.set(sx, 0.56, 0); g.add(candle);
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.036, 6, 6), new THREE.MeshBasicMaterial({ color: 0xFFAE40 }));
+      flame.position.set(sx, 0.72, 0); g.add(flame);
+    }
+    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.32, 10), new THREE.MeshStandardMaterial({ color: 0xFF80C0 }));
+    vase.position.set(0, 0.16, 0); g.add(vase);
+    const urn = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), gMat);
+    urn.position.set(0.36, 0.12, 0); g.add(urn);
+  },
+  glv2WandStand(g) {
+    const pMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.42 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.1, 16), pMat);
+    base.position.y = 0.05; g.add(base);
+    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 1.05, 12), pMat);
+    column.position.y = 0.63; g.add(column);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 16), pMat);
+    top.position.y = 1.18; g.add(top);
+    // Glass dome (top hemisphere, flat side down)
+    const dMat = new THREE.MeshStandardMaterial({ color: 0xE8F5FF, transparent: true, opacity: 0.32, metalness: 0.1 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), dMat);
+    dome.position.y = 1.18; g.add(dome);
+    // Wand
+    const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.72, 8), new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.5 }));
+    wand.position.y = 1.55; wand.rotation.z = 0.08; g.add(wand);
+    const star = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), new THREE.MeshStandardMaterial({ color: 0xFF80FF, emissive: 0xFF80FF, emissiveIntensity: 0.9 }));
+    star.position.y = 1.93; g.add(star);
+    // Pulsing pink point light (animated via update loop via userData)
+    const wandLight = new THREE.PointLight(0xFF80FF, 1.0, 6);
+    wandLight.position.y = 1.8; g.add(wandLight);
+    g.userData.wandLight = wandLight;
   },
 
   // ============ EMERALD CITY ============
