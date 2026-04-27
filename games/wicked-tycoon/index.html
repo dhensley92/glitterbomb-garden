@@ -974,27 +974,223 @@ const Scene3D = {
     this.scene.add(this.player);
   },
 
+  // ITER-3a: Procedural texture builder — runs once, cached on `this._procTex`.
+  // No external assets, all textures generated from canvas drawing.
+  _buildProcTextures() {
+    const T = THREE;
+    // === PARQUET (herringbone walnut) ===
+    const parquet = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const ctx = c.getContext('2d');
+      // Base dark walnut
+      ctx.fillStyle = '#5A3A22'; ctx.fillRect(0, 0, 512, 512);
+      // Plank colors (5 variations)
+      const planks = ['#7A4F2E', '#6E4527', '#8B5E3C', '#623820', '#754726'];
+      const plankW = 32, plankH = 128;
+      // Herringbone tiles — alternating 90° rotated rectangles
+      for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 16; col++) {
+          ctx.save();
+          const cx = col * plankW + (row % 2 === 0 ? 0 : plankW/2);
+          const cy = row * (plankH/2);
+          ctx.translate(cx, cy);
+          ctx.rotate((row + col) % 2 === 0 ? Math.PI/4 : -Math.PI/4);
+          ctx.fillStyle = planks[(row + col) % planks.length];
+          ctx.fillRect(-plankW/2, -plankH/2, plankW, plankH);
+          // Wood grain lines
+          ctx.strokeStyle = 'rgba(40,20,10,0.32)';
+          ctx.lineWidth = 0.6;
+          for (let g = 0; g < 5; g++) {
+            const gy = -plankH/2 + 8 + g * 24 + Math.random() * 6;
+            ctx.beginPath();
+            ctx.moveTo(-plankW/2, gy);
+            for (let gx = -plankW/2; gx <= plankW/2; gx += 4) {
+              ctx.lineTo(gx, gy + Math.sin(gx * 0.2 + g) * 0.7);
+            }
+            ctx.stroke();
+          }
+          // Plank border
+          ctx.strokeStyle = 'rgba(20,10,5,0.55)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-plankW/2, -plankH/2, plankW, plankH);
+          ctx.restore();
+        }
+      }
+      const t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.repeat.set(3, 2.5);
+      t.anisotropy = 4;
+      return t;
+    })();
+    // === WALLPAPER (blush rose with botanical damask) ===
+    const wallpaper = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const ctx = c.getContext('2d');
+      // Base blush rose
+      ctx.fillStyle = '#F2D4CC'; ctx.fillRect(0, 0, 256, 256);
+      // Subtle vertical stripe (silk wallpaper feel)
+      ctx.fillStyle = 'rgba(255,232,222,0.4)';
+      for (let x = 0; x < 256; x += 16) ctx.fillRect(x, 0, 8, 256);
+      // Damask floral motif
+      const drawFlower = (cx, cy, size, color, alpha) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        // 6 petals
+        for (let p = 0; p < 6; p++) {
+          ctx.save();
+          ctx.rotate((p / 6) * Math.PI * 2);
+          ctx.beginPath();
+          ctx.ellipse(0, -size * 0.7, size * 0.35, size * 0.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        // Center
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        // Vines/leaves between
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        for (let v = 0; v < 4; v++) {
+          ctx.save();
+          ctx.rotate((v / 4) * Math.PI * 2 + Math.PI / 4);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(size * 1.0, size * 0.2, size * 1.6, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      };
+      // Diamond grid of motifs
+      drawFlower(64,  64,  18, '#C88098', 0.32);
+      drawFlower(192, 64,  18, '#C88098', 0.32);
+      drawFlower(64,  192, 18, '#C88098', 0.32);
+      drawFlower(192, 192, 18, '#C88098', 0.32);
+      drawFlower(128, 128, 22, '#A85C7A', 0.28);
+      // Tiny accent dots
+      ctx.fillStyle = '#FFFFFF';
+      ctx.globalAlpha = 0.3;
+      for (let i = 0; i < 60; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random()*256, Math.random()*256, 0.7 + Math.random()*0.6, 0, Math.PI*2);
+        ctx.fill();
+      }
+      const t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.repeat.set(6, 3);
+      t.anisotropy = 4;
+      return t;
+    })();
+    // === WAINSCOT (deeper rose, vertical paneling) ===
+    const wainscot = (() => {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#E8C4BA'; ctx.fillRect(0, 0, 256, 64);
+      // Vertical panel grooves
+      ctx.fillStyle = 'rgba(180,130,120,0.55)';
+      for (let x = 0; x < 256; x += 32) {
+        ctx.fillRect(x, 0, 2, 64);
+      }
+      // Highlight
+      ctx.fillStyle = 'rgba(255,240,232,0.35)';
+      for (let x = 4; x < 256; x += 32) {
+        ctx.fillRect(x, 0, 1.5, 64);
+      }
+      const t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.repeat.set(8, 1);
+      return t;
+    })();
+    // === MARBLE (creamy with subtle veining) ===
+    const marble = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#F5F0EC'; ctx.fillRect(0, 0, 256, 256);
+      // Veining
+      for (let v = 0; v < 14; v++) {
+        ctx.strokeStyle = `rgba(${180 + Math.random()*30},${160 + Math.random()*30},${150 + Math.random()*30},${0.18 + Math.random()*0.18})`;
+        ctx.lineWidth = 0.6 + Math.random() * 1.2;
+        ctx.beginPath();
+        let x = Math.random() * 256, y = Math.random() * 256;
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 30; s++) {
+          x += (Math.random() - 0.5) * 30;
+          y += (Math.random() - 0.5) * 30;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      const t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      return t;
+    })();
+    // === VELVET (deep rose with directional sheen) ===
+    const velvet = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#A03060'; ctx.fillRect(0, 0, 128, 128);
+      // Pile noise
+      for (let i = 0; i < 2400; i++) {
+        const gray = 80 + Math.random() * 60;
+        ctx.fillStyle = `rgba(${gray + 90},${gray * 0.4},${gray * 0.7},${0.15 + Math.random()*0.18})`;
+        ctx.fillRect(Math.random() * 128, Math.random() * 128, 1.2, 1.2);
+      }
+      // Soft horizontal sheen
+      const grad = ctx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, 'rgba(255,200,220,0.12)');
+      grad.addColorStop(0.5, 'rgba(255,200,220,0)');
+      grad.addColorStop(1, 'rgba(80,20,40,0.18)');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 128, 128);
+      const t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.repeat.set(2, 2);
+      return t;
+    })();
+    // === PLASTER (ceiling, very subtle) ===
+    const plaster = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFF8F2'; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = 'rgba(220,200,190,0.18)';
+      for (let i = 0; i < 200; i++) {
+        ctx.fillRect(Math.random()*128, Math.random()*128, 1, 1);
+      }
+      const t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.repeat.set(4, 4);
+      return t;
+    })();
+    return { parquet, wallpaper, wainscot, marble, velvet, plaster };
+  },
+
   buildInteriorRoom(w) {
     const r = w.room;
     const hw = r.width / 2, hd = r.depth / 2, ht = r.height;
+    // ITER-3a: Procedural textures via canvas — wood, wallpaper, marble, ceiling.
+    // No external assets, generated once, cached.
+    if (!this._procTex) this._procTex = this._buildProcTextures();
+    const tex = this._procTex;
 
-    // Floor — warm honey-gold parquet
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0xC8A05A, roughness: 0.45, metalness: 0.08 });
+    // FLOOR — herringbone walnut parquet (textured)
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: tex.parquet,
+      roughness: 0.55,
+      metalness: 0.05,
+    });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(r.width, r.depth), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     this.scene.add(floor);
-    // Herringbone accent strips
-    const stripMat = new THREE.MeshStandardMaterial({ color: 0xB08840, roughness: 0.55 });
-    for (let i = -9; i <= 9; i++) {
-      const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.3, r.depth), stripMat);
-      strip.rotation.x = -Math.PI / 2;
-      strip.position.set(i * 1.25, 0.004, 0);
-      this.scene.add(strip);
-    }
+    // Subtle gloss coat — flat plane just above floor, low-opacity
+    const gloss = new THREE.Mesh(new THREE.PlaneGeometry(r.width, r.depth), new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.06, roughness: 0.05, metalness: 0.6 }));
+    gloss.rotation.x = -Math.PI / 2; gloss.position.y = 0.002;
+    this.scene.add(gloss);
 
-    // Ceiling — pale ivory
-    const ceilMat = new THREE.MeshStandardMaterial({ color: 0xFFF8F5, roughness: 0.9 });
+    // CEILING — pale ivory with subtle plaster pattern
+    const ceilMat = new THREE.MeshStandardMaterial({ map: tex.plaster, roughness: 0.88 });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(r.width, r.depth), ceilMat);
     ceil.rotation.x = Math.PI / 2;
     ceil.position.y = ht;
@@ -1004,10 +1200,10 @@ const Scene3D = {
     medallion.position.set(0, ht - 0.04, 0);
     this.scene.add(medallion);
 
-    // Wall material
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xF2D4CC, roughness: 0.88 });
-    const wainMat = new THREE.MeshStandardMaterial({ color: 0xE8C4BA, roughness: 0.9 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xFFF5F0, roughness: 0.7 });
+    // ITER-3a: Wall material with botanical damask wallpaper texture
+    const wallMat = new THREE.MeshStandardMaterial({ map: tex.wallpaper, roughness: 0.85 });
+    const wainMat = new THREE.MeshStandardMaterial({ map: tex.wainscot, roughness: 0.65 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xFFF5F0, roughness: 0.55, metalness: 0.18 });
 
     // Back wall (+Z) — has windows
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(r.width, ht, 0.2), wallMat);
@@ -2086,14 +2282,15 @@ const BuildingBuilder = {
     panel.position.set(0, 2.8, 0); g.add(panel);
   },
   glv2DrapesL(g) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xC4407A, roughness: 0.85 });
+    // ITER-3a: velvet texture instead of flat color
+    const mat = new THREE.MeshStandardMaterial({ map: this._procTex && this._procTex.velvet, color: this._procTex ? 0xFFFFFF : 0xC4407A, roughness: 0.85 });
     for (const sx of [-0.9, 0.9]) {
       const panel = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.2, 0.15), mat);
       panel.position.set(sx, 2.8, 0); g.add(panel);
     }
   },
   glv2DrapesR(g) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xC4407A, roughness: 0.85 });
+    const mat = new THREE.MeshStandardMaterial({ map: this._procTex && this._procTex.velvet, color: this._procTex ? 0xFFFFFF : 0xC4407A, roughness: 0.85 });
     for (const sx of [-0.9, 0.9]) {
       const panel = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.2, 0.15), mat);
       panel.position.set(sx, 2.8, 0); g.add(panel);
@@ -2389,8 +2586,9 @@ const BuildingBuilder = {
   },
   // Zone 5 — Seating
   glv2Chaise(g) {
-    const vMat = new THREE.MeshStandardMaterial({ color: 0xC04070, roughness: 0.88 });
-    const lMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.6 });
+    // ITER-3a: velvet texture for upholstery, polished gold legs
+    const vMat = new THREE.MeshStandardMaterial({ map: this._procTex && this._procTex.velvet, color: this._procTex ? 0xFFFFFF : 0xC04070, roughness: 0.85 });
+    const lMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 });
     const seat = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.3, 0.92), vMat);
     seat.position.y = 0.43; g.add(seat);
     const back = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.82, 0.16), vMat);
@@ -2611,8 +2809,9 @@ const BuildingBuilder = {
   },
   // Zone 8 — Finishing Touches
   glv2SideTables(g) {
-    const tMat = new THREE.MeshStandardMaterial({ color: 0xF5F0EC, roughness: 0.28, metalness: 0.08 });
-    const pMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.5 });
+    // ITER-3a: marble tops + polished rose-gold pedestals
+    const tMat = new THREE.MeshStandardMaterial({ map: this._procTex && this._procTex.marble, color: this._procTex ? 0xFFFFFF : 0xF5F0EC, roughness: 0.28, metalness: 0.05 });
+    const pMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.78, roughness: 0.22 });
     for (const sx of [-0.88, 0.88]) {
       const grp = new THREE.Group(); grp.position.x = sx;
       const top = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.06, 16), tMat);
@@ -2625,8 +2824,9 @@ const BuildingBuilder = {
     }
   },
   glv2Fireplace(g) {
-    const wMat = new THREE.MeshStandardMaterial({ color: 0xFFFAF5, roughness: 0.72 });
-    const gMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.6 });
+    // ITER-3a: marble surround + polished gold inlays
+    const wMat = new THREE.MeshStandardMaterial({ map: this._procTex && this._procTex.marble, color: this._procTex ? 0xFFFFFF : 0xFFFAF5, roughness: 0.42, metalness: 0.05 });
+    const gMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 });
     const surround = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.55, 0.52), wMat);
     surround.position.y = 1.28; g.add(surround);
     const firebox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 0.62), new THREE.MeshStandardMaterial({ color: 0x1A1A1A }));
