@@ -2435,69 +2435,132 @@ const BuildingBuilder = {
     light.position.y = 1.18; g.add(light);
   },
   // Zone 3 — Bed Area
+  // ITER-3: bed pieces all assemble at the SAME bed center, regardless of which pad spawned them.
+  // Bed center = world [7, 0, 5.5]. Each piece offsets its sub-group from its pad pos to the center.
+  // Pad layout (kept distinct so player can buy each from a different spot):
+  //   Bed Frame    [7,  0, 5.5]   offset (0, 0, 0)
+  //   Mattress     [7,  0, 7.5]   offset (0, 0, -2)
+  //   Duvet        [5,  0, 7.5]   offset (+2, 0, -2)
+  //   Pillows      [5,  0, 5.5]   offset (+2, 0, 0)
+  //   Canopy Frame [9,  0, 5.5]   offset (-2, 0, 0)
+  //   Canopy Silk  [9,  0, 7.5]   offset (-2, 0, -2)
+  //   Bed Skirt    [10.5,0,6.5]   offset (-3.5, 0, -1)
+  _glv2BedSub(g, dx, dz) {
+    const sub = new THREE.Group();
+    sub.position.set(dx, 0, dz);
+    g.add(sub);
+    return sub;
+  },
   glv2BedFrame(g) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xD4A0A0, metalness: 0.15, roughness: 0.55 });
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.28, 3.8), mat);
-    frame.position.y = 0.14; g.add(frame);
-    const hb = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.0, 0.2), mat);
-    hb.position.set(0, 1.4, 1.95); g.add(hb);
-    const archMat = new THREE.MeshStandardMaterial({ color: 0xD4A0A0, metalness: 0.15 });
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.1, 8, 18, Math.PI), archMat);
-    arch.rotation.z = Math.PI / 2; arch.position.set(0, 2.5, 1.95); g.add(arch);
-    const fb = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.75, 0.2), mat);
-    fb.position.set(0, 0.52, -1.95); g.add(fb);
-    for (const [px, pz] of [[-1.15,-1.85],[1.15,-1.85],[-1.15,1.85],[1.15,1.85]]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.25, 8), mat);
-      leg.position.set(px, 0, pz); g.add(leg);
+    const sub = this._glv2BedSub(g, 0, 0);
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0xC89070, metalness: 0.18, roughness: 0.5 });
+    const tuftedMat = new THREE.MeshStandardMaterial({ color: 0xE8B4C8, roughness: 0.85 });
+    // Base box frame
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.32, 3.9), woodMat);
+    frame.position.y = 0.16; sub.add(frame);
+    // Tufted upholstered headboard (taller, with arch top)
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 0.22), tuftedMat);
+    hb.position.set(0, 1.55, 1.95); sub.add(hb);
+    // Arch crown on headboard
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xC89070, metalness: 0.25 });
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.12, 10, 22, Math.PI), archMat);
+    arch.rotation.z = Math.PI / 2; arch.position.set(0, 2.65, 1.95); sub.add(arch);
+    // Tufted button rivets — 3×3 grid on the headboard
+    const buttonMat = new THREE.MeshStandardMaterial({ color: 0xC4407A, metalness: 0.55, roughness: 0.3 });
+    for (let bx = -0.85; bx <= 0.85; bx += 0.85) {
+      for (let by = 0.95; by <= 2.15; by += 0.6) {
+        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), buttonMat);
+        btn.position.set(bx, by, 2.07); sub.add(btn);
+      }
+    }
+    // Footboard — short with carved top edge
+    const fb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.85, 0.22), woodMat);
+    fb.position.set(0, 0.6, -1.95); sub.add(fb);
+    const fbTop = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.08, 0.28), archMat);
+    fbTop.position.set(0, 1.06, -1.95); sub.add(fbTop);
+    // 4 turned legs
+    for (const [px, pz] of [[-1.2,-1.85],[1.2,-1.85],[-1.2,1.85],[1.2,1.85]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, 0.28, 10), woodMat);
+      leg.position.set(px, 0.14, pz); sub.add(leg);
     }
   },
   glv2Mattress(g) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xFFF5F5, roughness: 0.9 });
-    const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 3.4), mat);
-    mattress.position.y = 0.5; g.add(mattress);
+    const sub = this._glv2BedSub(g, 0, -2);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFF5F5, roughness: 0.92 });
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.45, 3.5), mat);
+    mattress.position.y = 0.55; sub.add(mattress);
+    // Quilted seam down the middle
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.46, 3.5), new THREE.MeshStandardMaterial({ color: 0xE8D8D8 }));
+    seam.position.y = 0.55; sub.add(seam);
   },
   glv2Duvet(g) {
+    const sub = this._glv2BedSub(g, 2, -2);
     const mat = new THREE.MeshStandardMaterial({ color: 0xFFB8D4, roughness: 0.95 });
-    const duvet = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 2.8), mat);
-    duvet.position.y = 0.82; g.add(duvet);
+    // Main duvet pad
+    const duvet = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.26, 2.8), mat);
+    duvet.position.y = 0.88; sub.add(duvet);
+    // Folded edge at foot of bed
+    const fold = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.12, 0.55), new THREE.MeshStandardMaterial({ color: 0xFFA0C8, roughness: 0.85 }));
+    fold.position.set(0, 0.94, -1.0); sub.add(fold);
   },
   glv2Pillows(g) {
+    const sub = this._glv2BedSub(g, 2, 0);
     const cols = [0xFFB8D4, 0xFFF5F5, 0xFFD0E8, 0xF0B0C8];
-    for (let i = 0; i < 4; i++) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.36), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.9 }));
-      p.position.set(-0.78 + i * 0.52, 0.88, 0); g.add(p);
+    // Front row (small accent pillows)
+    for (let i = 0; i < 3; i++) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.38), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.9 }));
+      p.position.set(-0.6 + i * 0.6, 0.95, 1.35); sub.add(p);
+    }
+    // Back row (large sleeping pillows, propped)
+    for (let i = 0; i < 2; i++) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.55), new THREE.MeshStandardMaterial({ color: cols[3], roughness: 0.9 }));
+      p.position.set(-0.5 + i * 1.0, 1.05, 1.62); p.rotation.x = -0.18; sub.add(p);
     }
   },
   glv2CanopyFrame(g) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xD4A0A0, metalness: 0.3 });
-    for (const [px,pz] of [[-1.2,-1.85],[1.2,-1.85],[-1.2,1.85],[1.2,1.85]]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.2, 8), mat);
-      post.position.set(px, 1.6, pz); g.add(post);
+    const sub = this._glv2BedSub(g, -2, 0);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xC89070, metalness: 0.32, roughness: 0.4 });
+    for (const [px,pz] of [[-1.25,-1.9],[1.25,-1.9],[-1.25,1.9],[1.25,1.9]]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.4, 10), mat);
+      post.position.set(px, 1.7, pz); sub.add(post);
+      // Finial cap on each post
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), mat);
+      finial.position.set(px, 3.45, pz); sub.add(finial);
     }
-    for (const [x1,x2,y,z] of [[-1.2,1.2,3.2,-1.85],[-1.2,1.2,3.2,1.85]]) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.06, 0.06), mat);
-      bar.position.set(0, y, z); g.add(bar);
+    // Top rails forming a rectangle
+    for (const z of [-1.9, 1.9]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.07, 0.07), mat);
+      bar.position.set(0, 3.35, z); sub.add(bar);
     }
-    for (const [x, z1, z2] of [[-1.2,-1.85,1.85],[1.2,-1.85,1.85]]) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 3.75), mat);
-      bar.position.set(x, 3.2, 0); g.add(bar);
+    for (const x of [-1.25, 1.25]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 3.85), mat);
+      bar.position.set(x, 3.35, 0); sub.add(bar);
     }
   },
   glv2CanopySilk(g) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xFFD0E8, transparent: true, opacity: 0.7, side: THREE.DoubleSide });
-    for (const z of [-1.85, 1.85]) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.2), mat);
-      p.position.set(0, 1.6, z); g.add(p);
+    const sub = this._glv2BedSub(g, -2, -2);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFFD0E8, transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.85 });
+    // Side panels
+    for (const z of [-1.9, 1.9]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 3.0), mat);
+      p.position.set(0, 1.85, z); sub.add(p);
     }
-    for (const x of [-1.2, 1.2]) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(3.75, 3.2), mat);
-      p.rotation.y = Math.PI / 2; p.position.set(x, 1.6, 0); g.add(p);
+    for (const x of [-1.25, 1.25]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(3.85, 3.0), mat);
+      p.rotation.y = Math.PI / 2; p.position.set(x, 1.85, 0); sub.add(p);
     }
+    // Canopy ceiling (sheer top)
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 3.85), mat);
+    top.rotation.x = Math.PI / 2; top.position.y = 3.3; sub.add(top);
   },
   glv2BedSkirt(g) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xD4709A, roughness: 0.9 });
-    const skirt = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.38), mat);
-    skirt.rotation.x = -Math.PI / 2; skirt.position.y = 0.02; g.add(skirt);
+    const sub = this._glv2BedSub(g, -3.5, -1);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xD4709A, roughness: 0.9, side: THREE.DoubleSide });
+    // Pleated skirt — 4 sides as thin vertical planes
+    for (const [w, x, z, ry] of [[2.5, 0, 1.9, 0], [2.5, 0, -1.9, 0], [3.8, 1.25, 0, Math.PI/2], [3.8, -1.25, 0, Math.PI/2]]) {
+      const skirt = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.32), mat);
+      skirt.position.set(x, 0.16, z); skirt.rotation.y = ry; sub.add(skirt);
+    }
   },
   // Zone 4 — Vanity Area
   glv2VanityTable(g) {
@@ -2632,20 +2695,68 @@ const BuildingBuilder = {
   },
   // Zone 6 — Storage
   glv2Wardrobe(g) {
-    const bMat = new THREE.MeshStandardMaterial({ color: 0xF5D8D0, roughness: 0.7 });
-    const tMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.5 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.1, 0.72), bMat);
-    body.position.y = 1.55; g.add(body);
-    const divider = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.9, 0.74), tMat);
-    divider.position.y = 1.55; g.add(divider);
-    for (const sx of [-0.62, 0.62]) {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.2, 0.05), new THREE.MeshStandardMaterial({ color: 0xEDC8C0 }));
-      panel.position.set(sx, 1.85, 0.37); g.add(panel);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 8), tMat);
-      knob.position.set(sx > 0 ? -0.24 : 0.24, 1.55, 0.42); g.add(knob);
+    // ITER-3: rebuilt to read as a clear wardrobe with paneled doors, cornice, feet, brass handles
+    const bodyMat  = new THREE.MeshStandardMaterial({ color: 0xF5D8D0, roughness: 0.62 });
+    const doorMat  = new THREE.MeshStandardMaterial({ color: 0xEFC8BE, roughness: 0.6 });
+    const trimMat  = new THREE.MeshStandardMaterial({ color: 0xC89070, metalness: 0.25, roughness: 0.4 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 });
+
+    // Body carcass (deeper than before so doors can recess)
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.1, 0.85), bodyMat);
+    body.position.y = 1.65; g.add(body);
+
+    // 2 doors set INTO the front (slightly proud, with raised panel detail)
+    for (const sx of [-0.58, 0.58]) {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.08, 2.7, 0.06), doorMat);
+      door.position.set(sx, 1.7, 0.435); g.add(door);
+      // Raised inner panel (top)
+      const panelTop = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.3, 0.03), trimMat);
+      panelTop.position.set(sx, 2.25, 0.475); g.add(panelTop);
+      // Raised inner panel (bottom)
+      const panelBot = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.95, 0.03), trimMat);
+      panelBot.position.set(sx, 1.05, 0.475); g.add(panelBot);
+      // Brass handle — long vertical
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.32, 0.05), brassMat);
+      handle.position.set(sx > 0 ? 0.15 : -0.15, 1.7, 0.5); g.add(handle);
+      const handleBackTop = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), brassMat);
+      handleBackTop.position.set(sx > 0 ? 0.15 : -0.15, 1.86, 0.49); g.add(handleBackTop);
+      const handleBackBot = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), brassMat);
+      handleBackBot.position.set(sx > 0 ? 0.15 : -0.15, 1.54, 0.49); g.add(handleBackBot);
     }
-    const crown = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.15, 0.82), tMat);
-    crown.position.y = 3.18; g.add(crown);
+
+    // Center seam (where doors meet)
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.7, 0.07), trimMat);
+    seam.position.set(0, 1.7, 0.46); g.add(seam);
+
+    // Top cornice — wider than body, with stepped molding
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 1.0), trimMat);
+    cornice.position.y = 3.3; g.add(cornice);
+    const corniceTop = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.1, 1.05), bodyMat);
+    corniceTop.position.y = 3.45; g.add(corniceTop);
+    const corniceCrown = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.9), trimMat);
+    corniceCrown.position.y = 3.57; g.add(corniceCrown);
+
+    // Decorative carved finial centered on top
+    const finialBase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.1, 12), trimMat);
+    finialBase.position.y = 3.7; g.add(finialBase);
+    const finialOrb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), brassMat);
+    finialOrb.position.y = 3.86; g.add(finialOrb);
+
+    // Bottom plinth — slightly wider base
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.22, 0.95), trimMat);
+    plinth.position.y = 0.11; g.add(plinth);
+
+    // 4 carved feet
+    for (const [px, pz] of [[-1.05, 0.38], [1.05, 0.38], [-1.05, -0.38], [1.05, -0.38]]) {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.085, 0.18, 10), trimMat);
+      foot.position.set(px, 0.09, pz); g.add(foot);
+    }
+
+    // Side panel detail line (gives depth to side of body)
+    for (const sx of [-1.205, 1.205]) {
+      const sideLine = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.6, 0.6), trimMat);
+      sideLine.position.set(sx, 1.7, 0); g.add(sideLine);
+    }
   },
   glv2Hatboxes(g) {
     const cols = [0xFF80C0, 0xFFB8D4, 0xC04070, 0xFFD0E8];
@@ -2887,58 +2998,84 @@ const BuildingBuilder = {
     g.userData.wandLight = wandLight;
   },
   // ITER-2: Zone 9 — Keepsakes
+  // ITER-3b: small helper — drops a side-table pedestal under tabletop items so they
+  // read as "on a table" instead of floating mid-air or sitting on the parquet.
+  _glv2Pedestal(g, opts) {
+    const o = Object.assign({ topR: 0.5, topY: 0.42, color: 0xFFF5F0, gold: false, square: false }, opts || {});
+    const topMat = new THREE.MeshStandardMaterial({ color: o.color, roughness: 0.42, metalness: o.gold ? 0.45 : 0.08 });
+    const legMat = new THREE.MeshStandardMaterial({ color: 0xC89070, metalness: 0.25, roughness: 0.45 });
+    if (o.square) {
+      const top = new THREE.Mesh(new THREE.BoxGeometry(o.topR * 2, 0.05, o.topR * 2), topMat);
+      top.position.y = o.topY; g.add(top);
+    } else {
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(o.topR, o.topR, 0.05, 20), topMat);
+      top.position.y = o.topY; g.add(top);
+    }
+    // Pedestal column
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.13, o.topY - 0.05, 12), legMat);
+    post.position.y = (o.topY - 0.05) / 2; g.add(post);
+    // Splayed base
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(o.topR * 0.55, o.topR * 0.65, 0.06, 14), legMat);
+    base.position.y = 0.03; g.add(base);
+  },
   glv2TeaSet(g) {
+    // ITER-3b: now sits on its own round side-table pedestal
+    this._glv2Pedestal(g, { topR: 0.5, topY: 0.5, color: 0xFFF5F0 });
     const tableMat = new THREE.MeshStandardMaterial({ color: 0xFFF5F0, roughness: 0.5 });
-    const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 20), tableMat);
-    tray.position.y = 0.42; g.add(tray);
-    // Teapot — flattened sphere body + spout + lid knob
+    const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.025, 20), tableMat);
+    tray.position.y = 0.54; g.add(tray);
+    // Teapot + cups, all lifted to sit on the pedestal tray
     const potMat = new THREE.MeshStandardMaterial({ color: 0xFFE0EC, roughness: 0.35, metalness: 0.18 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), potMat);
-    body.position.y = 0.6; body.scale.y = 0.78; g.add(body);
-    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.045, 0.18, 8), potMat);
-    spout.position.set(0.18, 0.66, 0); spout.rotation.z = -Math.PI/3; g.add(spout);
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 6, 12, Math.PI), potMat);
-    handle.position.set(-0.18, 0.62, 0); handle.rotation.z = Math.PI/2; g.add(handle);
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.04, 12), potMat);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), potMat);
+    body.position.y = 0.65; body.scale.y = 0.78; g.add(body);
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.032, 0.14, 8), potMat);
+    spout.position.set(0.13, 0.7, 0); spout.rotation.z = -Math.PI/3; g.add(spout);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.014, 6, 10, Math.PI), potMat);
+    handle.position.set(-0.13, 0.66, 0); handle.rotation.z = Math.PI/2; g.add(handle);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.03, 10), potMat);
     lid.position.y = 0.74; g.add(lid);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7 }));
-    knob.position.y = 0.78; g.add(knob);
-    // 2 cups
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.7 }));
+    knob.position.y = 0.77; g.add(knob);
+    // 2 cups + saucers on the tray
     const cupMat = potMat;
-    for (const cx of [-0.28, 0.28]) {
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.08, 12), cupMat);
-      cup.position.set(cx, 0.48, 0.22); g.add(cup);
-      const sauc = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 12), cupMat);
-      sauc.position.set(cx, 0.445, 0.22); g.add(sauc);
+    for (const cx of [-0.22, 0.22]) {
+      const sauc = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.012, 12), cupMat);
+      sauc.position.set(cx, 0.563, 0.18); g.add(sauc);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.038, 0.06, 12), cupMat);
+      cup.position.set(cx, 0.6, 0.18); g.add(cup);
     }
   },
   glv2MusicBox(g) {
+    // ITER-3b: tufted velvet stool pedestal so it doesn't sit on bare floor
+    this._glv2Pedestal(g, { topR: 0.45, topY: 0.5, color: 0xC04070, square: true });
     const woodMat = new THREE.MeshStandardMaterial({ color: 0xB8804A, roughness: 0.4, metalness: 0.15 });
     const box = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.42), woodMat);
-    box.position.y = 0.16; g.add(box);
+    box.position.y = 0.7; g.add(box);
     // Gold trim
     const tMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.78, roughness: 0.2 });
     const trim = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.45), tMat);
-    trim.position.y = 0.32; g.add(trim);
+    trim.position.y = 0.86; g.add(trim);
     // Lid open with ballerina
     const lid = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.42), woodMat);
-    lid.position.set(0, 0.36, -0.1); lid.rotation.x = -0.6; g.add(lid);
+    lid.position.set(0, 0.9, -0.1); lid.rotation.x = -0.6; g.add(lid);
     // Ballerina spinning post
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 8), tMat);
-    post.position.y = 0.45; g.add(post);
+    post.position.y = 0.99; g.add(post);
     const tutu = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.06, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0xFFB8D4, side: THREE.DoubleSide }));
-    tutu.position.y = 0.5; g.add(tutu);
+    tutu.position.y = 1.04; g.add(tutu);
     const ballHead = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), new THREE.MeshStandardMaterial({ color: 0xFFE4D0 }));
-    ballHead.position.y = 0.58; g.add(ballHead);
-    g.userData.spinPost = tutu; // optional spin animation hook
+    ballHead.position.y = 1.12; g.add(ballHead);
+    g.userData.spinPost = tutu;
   },
   glv2Diary(g) {
+    // ITER-3b: now sits on a small writing desk
+    this._glv2Pedestal(g, { topR: 0.55, topY: 0.78, color: 0xC89070, square: true });
     const coverMat = new THREE.MeshStandardMaterial({ color: 0xC04070, roughness: 0.7 });
     const pageMat = new THREE.MeshStandardMaterial({ color: 0xFFF8E8, roughness: 0.95 });
     const cover = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.42), coverMat);
-    cover.position.set(0, 0.81, 0); cover.rotation.y = 0.15; g.add(cover);
+    cover.position.set(0, 0.84, 0); cover.rotation.y = 0.15; g.add(cover);
     const pages = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.04, 0.39), pageMat);
-    pages.position.set(0, 0.81, 0); pages.rotation.y = 0.15; g.add(pages);
+    pages.position.set(0, 0.84, 0); pages.rotation.y = 0.15; g.add(pages);
     // Gold clasp
     const clMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85 });
     const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 0.06), clMat);
@@ -2950,49 +3087,55 @@ const BuildingBuilder = {
     feather.position.set(-0.32, 0.96, 0.07); feather.rotation.z = 0.4; g.add(feather);
   },
   glv2PhotoFrames(g) {
+    // ITER-3b: small dresser pedestal so frames sit on a surface
+    this._glv2Pedestal(g, { topR: 0.55, topY: 0.7, color: 0xC89070, square: true });
     const fMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.78, roughness: 0.22 });
     const pMat1 = new THREE.MeshStandardMaterial({ color: 0xFFB8D4 });
     const pMat2 = new THREE.MeshStandardMaterial({ color: 0xC8E4F0 });
     // Frame 1 (taller, behind)
     const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.04), fMat);
-    f1.position.set(-0.2, 0.7, 0); g.add(f1);
+    f1.position.set(-0.2, 0.96, 0); g.add(f1);
     const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.32), pMat1);
-    p1.position.set(-0.2, 0.7, 0.025); g.add(p1);
+    p1.position.set(-0.2, 0.96, 0.025); g.add(p1);
     // Frame 2 (smaller, beside)
     const f2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.04), fMat);
-    f2.position.set(0.18, 0.66, 0.05); f2.rotation.y = -0.25; g.add(f2);
+    f2.position.set(0.18, 0.92, 0.05); f2.rotation.y = -0.25; g.add(f2);
     const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.22), pMat2);
-    p2.position.set(0.16, 0.66, 0.075); p2.rotation.y = -0.25; g.add(p2);
+    p2.position.set(0.16, 0.92, 0.075); p2.rotation.y = -0.25; g.add(p2);
     // Tiny easel back hint
     const back = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.02), fMat);
-    back.position.set(-0.2, 0.55, -0.06); back.rotation.x = 0.18; g.add(back);
+    back.position.set(-0.2, 0.81, -0.06); back.rotation.x = 0.18; g.add(back);
   },
   glv2Decanter(g) {
+    // ITER-3b: bar cart pedestal
+    this._glv2Pedestal(g, { topR: 0.5, topY: 0.55, color: 0xD4A030, gold: true });
     const glassMat = new THREE.MeshStandardMaterial({ color: 0xFFCCDC, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.2 });
     const liquidMat = new THREE.MeshStandardMaterial({ color: 0xC04070, transparent: true, opacity: 0.78, roughness: 0.2 });
-    // Decanter — bulb + neck + stopper
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), glassMat);
-    bulb.position.y = 0.62; g.add(bulb);
-    const liquid = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), liquidMat);
-    liquid.position.y = 0.6; liquid.scale.y = 0.7; g.add(liquid);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 12), glassMat);
-    neck.position.y = 0.85; g.add(neck);
-    const stopper = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 }));
-    stopper.position.y = 0.98; g.add(stopper);
+    // Decanter — bulb + neck + stopper, raised onto cart
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), glassMat);
+    bulb.position.y = 0.74; g.add(bulb);
+    const liquid = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 10), liquidMat);
+    liquid.position.y = 0.72; liquid.scale.y = 0.7; g.add(liquid);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.16, 10), glassMat);
+    neck.position.y = 0.95; g.add(neck);
+    const stopper = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 }));
+    stopper.position.y = 1.06; g.add(stopper);
     // 2 stem glasses
-    for (const cx of [-0.28, 0.28]) {
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.16, 12, 1, true), glassMat);
-      cup.position.set(cx, 0.68, 0.2); g.add(cup);
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 6), glassMat);
-      stem.position.set(cx, 0.5, 0.2); g.add(stem);
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 12), glassMat);
-      base.position.set(cx, 0.4, 0.2); g.add(base);
+    for (const cx of [-0.24, 0.24]) {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.04, 0.13, 10, 1, true), glassMat);
+      cup.position.set(cx, 0.78, 0.18); g.add(cup);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.14, 6), glassMat);
+      stem.position.set(cx, 0.65, 0.18); g.add(stem);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.012, 10), glassMat);
+      base.position.set(cx, 0.58, 0.18); g.add(base);
     }
   },
   glv2Lavender(g) {
+    // ITER-3b: tall slim nightstand-like pedestal so the vase doesn't float at floor level
+    this._glv2Pedestal(g, { topR: 0.32, topY: 0.6, color: 0xF5D8D0 });
     const vaseMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.32, metalness: 0.18 });
     const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.32, 14), vaseMat);
-    vase.position.y = 0.16; g.add(vase);
+    vase.position.y = 0.78; g.add(vase);
     // Lavender stalks
     const stemMat = new THREE.MeshStandardMaterial({ color: 0x6E8B5A });
     const flowerMat = new THREE.MeshStandardMaterial({ color: 0xB48BD4, emissive: 0x6B4498, emissiveIntensity: 0.18 });
@@ -3001,12 +3144,12 @@ const BuildingBuilder = {
       const r = 0.04 + Math.random() * 0.04;
       const h = 0.42 + Math.random() * 0.18;
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, h, 4), stemMat);
-      stem.position.set(Math.cos(a) * r, 0.32 + h/2, Math.sin(a) * r);
+      stem.position.set(Math.cos(a) * r, 0.94 + h/2, Math.sin(a) * r);
       g.add(stem);
       // Cluster of small flower beads at top
       for (let j = 0; j < 5; j++) {
         const fl = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), flowerMat);
-        fl.position.set(Math.cos(a) * r, 0.32 + h - j * 0.04, Math.sin(a) * r);
+        fl.position.set(Math.cos(a) * r, 0.94 + h - j * 0.04, Math.sin(a) * r);
         g.add(fl);
       }
     }
