@@ -2671,8 +2671,9 @@ const BuildingBuilder = {
     bulbLight.position.set(0, 1.8, -0.3); sub.add(bulbLight);
   },
   glv2VanityStool(g) {
-    // ITER-3c: positioned in front of the vanity (z=+1.0 of vanity center)
-    const sub = this._glv2VanitySub(g, -0.5, 2.5);
+    // ITER-3c (corrected): pad is at [-6.5, 0, 0.5]; vanity table is at [-7, 0, 3].
+    // To place stool IN FRONT of the vanity at world [-7, 0, 4.2], offset = (-0.5, 0, 3.7).
+    const sub = this._glv2VanitySub(g, -0.5, 3.7);
     const cushMat = new THREE.MeshStandardMaterial({ color: 0xFFB0CC, roughness: 0.85 });
     const skirtMat = new THREE.MeshStandardMaterial({ color: 0xFF90B8, roughness: 0.85, side: THREE.DoubleSide });
     const legMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 });
@@ -2715,17 +2716,18 @@ const BuildingBuilder = {
     }
   },
   glv2Brushes(g) {
-    // ITER-3c: now sits ON the vanity table (center back)
+    // ITER-3c (spread): brushes cup at left-back of vanity so it doesn't overlap jewellery
     const sub = this._glv2VanitySub(g, 3.5, -0.5);
+    const cx = -0.45, cz = -0.15;
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.2 }));
-    cup.position.set(0, 1.07, 0); sub.add(cup);
+    cup.position.set(cx, 1.07, cz); sub.add(cup);
     const cols = [0xF5C0A0, 0xFFE8D0, 0xD4A060, 0xC8C0B8, 0xFFB8C8];
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2;
       const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 6), new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.5 }));
-      handle.position.set(Math.cos(a) * 0.05, 1.32, Math.sin(a) * 0.05); sub.add(handle);
+      handle.position.set(cx + Math.cos(a) * 0.05, 1.32, cz + Math.sin(a) * 0.05); sub.add(handle);
       const bristle = new THREE.Mesh(new THREE.SphereGeometry(0.026, 6, 6), new THREE.MeshStandardMaterial({ color: cols[i] }));
-      bristle.position.set(Math.cos(a) * 0.05, 1.55, Math.sin(a) * 0.05); sub.add(bristle);
+      bristle.position.set(cx + Math.cos(a) * 0.05, 1.55, cz + Math.sin(a) * 0.05); sub.add(bristle);
     }
   },
   glv2HandMirror(g) {
@@ -2743,8 +2745,9 @@ const BuildingBuilder = {
     tassel.position.set(0.85, 1.0, 0); sub.add(tassel);
   },
   glv2JewelStand(g) {
-    // ITER-3c: now sits ON the vanity table (front-right)
+    // ITER-3c (spread): nudged to right side of vanity table, opposite the brushes
     const sub = this._glv2VanitySub(g, 2, 2.5);
+    sub.position.x += 0.55; // shift jewellery stand to the right side of vanity
     const mat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.2 });
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 0.3), mat);
     base.position.set(0, 1.0, 0); sub.add(base);
@@ -3080,19 +3083,37 @@ const BuildingBuilder = {
     fireLight.position.set(0, 0.8, 0.35); g.add(fireLight);
   },
   glv2MantleDecor(g) {
-    const gMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.72 });
-    for (const sx of [-0.72, 0.72]) {
-      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.055, 0.42, 8), gMat);
-      stick.position.set(sx, 0.24, 0); g.add(stick);
-      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.2, 8), new THREE.MeshStandardMaterial({ color: 0xFFFAF0 }));
-      candle.position.set(sx, 0.56, 0); g.add(candle);
-      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.036, 6, 6), new THREE.MeshBasicMaterial({ color: 0xFFAE40 }));
-      flame.position.set(sx, 0.72, 0); g.add(flame);
+    // ITER-3c: anchored on top of the fireplace mantle.
+    // Mantle Decor pad is at [-8.5, 0, -8.5]; fireplace is at [-10.5, 0, -8.5] with mantle top at y=2.62.
+    // Sub-group offset: (-2, 2.62, 0) puts everything on the mantle.
+    const sub = new THREE.Group();
+    sub.position.set(-2, 2.62, 0); g.add(sub);
+    const gMat = new THREE.MeshStandardMaterial({ color: 0xD4A030, metalness: 0.85, roughness: 0.18 });
+    // Pair of candlesticks
+    for (const sx of [-0.85, 0.85]) {
+      const stickBase = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.04, 10), gMat);
+      stickBase.position.set(sx, 0.02, 0); sub.add(stickBase);
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.42, 8), gMat);
+      stick.position.set(sx, 0.25, 0); sub.add(stick);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.04, 10), gMat);
+      cup.position.set(sx, 0.48, 0); sub.add(cup);
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xFFFAF0 }));
+      candle.position.set(sx, 0.61, 0); sub.add(candle);
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(0.036, 6, 6), new THREE.MeshStandardMaterial({ color: 0xFFAE40, emissive: 0xFFAE40, emissiveIntensity: 1.0 }));
+      flame.position.set(sx, 0.78, 0); flame.scale.y = 1.5; sub.add(flame);
     }
-    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.32, 10), new THREE.MeshStandardMaterial({ color: 0xFF80C0 }));
-    vase.position.set(0, 0.16, 0); g.add(vase);
-    const urn = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), gMat);
-    urn.position.set(0.36, 0.12, 0); g.add(urn);
+    // Center decorative urn (large pink porcelain)
+    const urnBody = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), new THREE.MeshStandardMaterial({ color: 0xFF80C0, roughness: 0.3, metalness: 0.15 }));
+    urnBody.position.set(0, 0.18, 0); urnBody.scale.y = 1.2; sub.add(urnBody);
+    const urnNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0xFF80C0, roughness: 0.3 }));
+    urnNeck.position.set(0, 0.42, 0); sub.add(urnNeck);
+    const urnTrim = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.012, 6, 14), gMat);
+    urnTrim.rotation.x = Math.PI/2; urnTrim.position.set(0, 0.46, 0); sub.add(urnTrim);
+    // Small framed photo to the right
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.04), gMat);
+    frame.position.set(0.45, 0.18, 0.06); sub.add(frame);
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.18), new THREE.MeshStandardMaterial({ color: 0xFFD0E8 }));
+    photo.position.set(0.45, 0.18, 0.085); sub.add(photo);
   },
   glv2WandStand(g) {
     const pMat = new THREE.MeshStandardMaterial({ color: 0xD4A060, metalness: 0.42 });
