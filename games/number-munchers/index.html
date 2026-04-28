@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Number Munchers</title>
+  <style>
+    /* ── Retro Apple IIe palette ────────────────────────────── */
+    :root {
+      --bg: #1A0830;
+      --bg-deep: #0E0420;
+      --grid-line: #34c87a;
+      --grid-glow: rgba(52, 200, 122, 0.55);
+      --cell-bg: #2A1450;
+      --cell-bg-hover: #3A1E68;
+      --text: #FFFFFF;
+      --accent: #FFE066;
+      --danger: #FF4080;
+      --muncher: #34c87a;
+      --muncher-eye: #1A0830;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'Courier New', 'Menlo', monospace;
+      overflow: hidden; touch-action: manipulation;
+      user-select: none; -webkit-user-select: none;
+      height: 100%;
+    }
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      min-height: 100vh; padding: 12px;
+    }
+
+    /* Header bar */
+    #hud {
+      width: 100%; max-width: 720px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; margin-bottom: 8px;
+      background: var(--bg); border: 2px solid var(--grid-line);
+      border-radius: 10px; box-shadow: 0 0 20px var(--grid-glow);
+    }
+    #hud .left, #hud .right { display: flex; align-items: center; gap: 16px; }
+    #hud .label { font-size: 12px; color: var(--accent); letter-spacing: 1px; }
+    #hud .value { font-size: 22px; font-weight: 800; }
+    #hud .lives { display: flex; gap: 4px; }
+    #hud .life-dot {
+      width: 18px; height: 18px; border-radius: 4px;
+      background: var(--muncher);
+      box-shadow: inset 0 0 0 2px var(--bg);
+    }
+    #hud .life-dot::before {
+      content: ''; display: block; width: 4px; height: 4px;
+      background: var(--bg); border-radius: 1px;
+      margin: 5px 0 0 4px; box-shadow: 6px 0 0 var(--bg);
+    }
+
+    /* Rule banner */
+    #rule-banner {
+      width: 100%; max-width: 720px;
+      padding: 14px 16px; margin-bottom: 12px;
+      background: linear-gradient(90deg, var(--bg) 0%, #4A1E80 50%, var(--bg) 100%);
+      border: 2px solid var(--accent); border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(255, 224, 102, 0.35);
+    }
+    #rule-banner .small { font-size: 12px; color: var(--accent); letter-spacing: 2px; }
+    #rule-banner .big   { font-size: 26px; font-weight: 900; margin-top: 4px; color: var(--text); }
+
+    /* Game grid */
+    #grid-wrap {
+      width: 100%; max-width: 720px;
+      background: var(--bg); border: 3px solid var(--grid-line);
+      padding: 6px; border-radius: 12px;
+      box-shadow: 0 0 30px var(--grid-glow);
+    }
+    #grid {
+      display: grid; gap: 5px;
+      grid-template-columns: repeat(6, 1fr);
+      aspect-ratio: 6 / 5;
+    }
+    .cell {
+      position: relative;
+      background: var(--cell-bg);
+      border: 1.5px solid var(--grid-line);
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(18px, 4.5vw, 30px);
+      font-weight: 800; color: var(--text);
+      cursor: pointer;
+      transition: transform 80ms ease, background 120ms ease, opacity 220ms ease;
+      border-radius: 4px;
+      min-height: 0;
+    }
+    .cell:active { background: var(--cell-bg-hover); transform: scale(0.95); }
+    .cell.empty { background: transparent; border-color: rgba(52, 200, 122, 0.25); color: transparent; cursor: default; }
+    .cell.empty:active { transform: none; background: transparent; }
+    .cell.muncher-here {
+      background: var(--muncher) !important;
+      color: var(--bg) !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 20px var(--muncher);
+    }
+    .cell.correct-flash { animation: correctPop 0.45s ease forwards; }
+    .cell.wrong-flash { animation: wrongShake 0.45s ease; }
+    @keyframes correctPop {
+      0%   { background: var(--muncher); transform: scale(1.15); }
+      60%  { background: #80ff90; transform: scale(1.05); }
+      100% { background: transparent; transform: scale(1); }
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); background: var(--danger); }
+      40% { transform: translateX(6px); background: var(--danger); }
+      60% { transform: translateX(-4px); background: var(--danger); }
+      80% { transform: translateX(4px); background: var(--danger); }
+    }
+
+    /* Help / status text */
+    #status {
+      width: 100%; max-width: 720px;
+      margin-top: 12px; padding: 8px 14px;
+      text-align: center; font-size: 14px; color: var(--accent);
+      min-height: 22px;
+      letter-spacing: 1px;
+    }
+
+    /* Modal screens (start, level, game-over, win) */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(14, 4, 32, 0.92);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 24px;
+    }
+    .modal {
+      background: var(--bg);
+      border: 3px solid var(--grid-line);
+      border-radius: 14px;
+      padding: 32px 28px; max-width: 480px; width: 100%;
+      text-align: center;
+      box-shadow: 0 0 48px var(--grid-glow);
+    }
+    .modal h1 {
+      font-size: 36px; margin: 0 0 8px 0; color: var(--accent);
+      text-shadow: 0 0 12px rgba(255, 224, 102, 0.6);
+      letter-spacing: 2px;
+    }
+    .modal h2 { font-size: 24px; margin: 12px 0 8px; color: var(--text); }
+    .modal p  { font-size: 16px; color: var(--text); line-height: 1.5; margin: 12px 0; }
+    .modal .stats { font-size: 14px; color: var(--accent); margin: 14px 0; letter-spacing: 1px; }
+    .modal button {
+      margin-top: 18px; padding: 14px 32px;
+      font-family: inherit; font-size: 18px; font-weight: 800;
+      background: var(--muncher); color: var(--bg);
+      border: 2px solid var(--accent); border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1f7a48;
+    }
+    .modal button:active { transform: translateY(2px); box-shadow: 0 2px 0 #1f7a48; }
+    .modal .home-link {
+      display: inline-block; margin-top: 14px;
+      color: var(--accent); text-decoration: none; font-size: 13px;
+      letter-spacing: 1px;
+    }
+    .modal .home-link:hover { text-decoration: underline; }
+
+    /* Big intro Muncher icon */
+    .intro-muncher {
+      width: 96px; height: 96px;
+      margin: 0 auto 12px;
+      background: var(--muncher);
+      border: 4px solid var(--accent);
+      border-radius: 12px;
+      position: relative;
+      animation: bob 1.2s ease-in-out infinite;
+    }
+    .intro-muncher::before, .intro-muncher::after {
+      content: ''; position: absolute;
+      width: 14px; height: 18px; background: var(--bg-deep);
+      border-radius: 3px; top: 22px;
+    }
+    .intro-muncher::before { left: 22px; }
+    .intro-muncher::after  { right: 22px; }
+    .intro-muncher .mouth {
+      position: absolute; bottom: 16px; left: 22px; right: 22px; height: 12px;
+      background: var(--bg-deep); border-radius: 0 0 14px 14px;
+      animation: chomp 0.5s ease-in-out infinite alternate;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes chomp {
+      0% { height: 4px; }
+      100% { height: 14px; }
+    }
+
+    /* Tap hint */
+    #tap-hint {
+      position: absolute; pointer-events: none;
+      font-size: 11px; color: var(--accent);
+      opacity: 0.85; padding: 4px 8px;
+      background: rgba(14, 4, 32, 0.85);
+      border-radius: 4px;
+      transform: translate(-50%, -130%);
+    }
+
+    @media (min-width: 900px) {
+      .cell { font-size: 28px; }
+      #rule-banner .big { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HUD -->
+  <div id="hud" role="status" aria-live="polite">
+    <div class="left">
+      <div>
+        <div class="label">SCORE</div>
+        <div class="value" id="score">0</div>
+      </div>
+      <div>
+        <div class="label">LEVEL</div>
+        <div class="value" id="level">1</div>
+      </div>
+    </div>
+    <div class="right">
+      <div>
+        <div class="label">LIVES</div>
+        <div class="lives" id="lives" aria-label="lives remaining"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rule banner -->
+  <div id="rule-banner">
+    <div class="small">MUNCH ALL THE…</div>
+    <div class="big" id="rule-text">MULTIPLES OF 2</div>
+  </div>
+
+  <!-- Grid -->
+  <div id="grid-wrap">
+    <div id="grid" role="grid"></div>
+  </div>
+
+  <!-- Status -->
+  <div id="status">Tap an adjacent square to move &amp; munch.</div>
+
+  <!-- Start modal -->
+  <div class="modal-overlay" id="modal" style="display:flex;">
+    <div class="modal">
+      <div class="intro-muncher"><div class="mouth"></div></div>
+      <h1>NUMBER MUNCHERS</h1>
+      <p>Tap a square next to the muncher to move and munch the number.<br>
+         Munch only the numbers that match the rule!<br>
+         Wrong munches cost a life.</p>
+      <div class="stats">10 LEVELS • EVERY 4TH MULTIPLE OF MATH</div>
+      <button id="start-btn">START GAME</button>
+      <div><a class="home-link" href="/">← back to garden</a></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ── Rules engine ──────────────────────────────────────────
+    const MuncherRules = {
+      isMultipleOf: (n, factor) => Number.isFinite(n) && n % factor === 0 && n > 0,
+      isPrime: (n) => {
+        if (!Number.isFinite(n) || n < 2) return false;
+        if (n === 2) return true;
+        if (n % 2 === 0) return false;
+        for (let i = 3, s = Math.sqrt(n); i <= s; i += 2) if (n % i === 0) return false;
+        return true;
+      },
+      isComposite: (n) => {
+        if (!Number.isFinite(n) || n < 4) return false;
+        if (n % 2 === 0) return true;
+        for (let i = 3, s = Math.sqrt(n); i <= s; i += 2) if (n % i === 0) return true;
+        return false;
+      },
+      // Safely evaluate "10+11" or "25-4" etc — only digits and basic ops
+      evalExpression: (expr) => {
+        if (typeof expr !== 'string') return Number(expr);
+        if (!/^[\d+\-*/() ]+$/.test(expr)) return NaN;
+        try { return Function('return (' + expr + ')')(); } catch { return NaN; }
+      },
+      equalsTarget: (val, target) => {
+        const n = (typeof val === 'string') ? MuncherRules.evalExpression(val) : val;
+        return n === target;
+      },
+    };
+
+    // ── Level definitions ─────────────────────────────────────
+    // Each level: rule label, predicate(value), generators for valid + invalid cells
+    const LEVELS = [
+      {
+        label: 'MULTIPLES OF 2',
+        rule:  v => MuncherRules.isMultipleOf(Number(v), 2),
+        valid:   () => 2 + 2 * Math.floor(Math.random() * 12),    // 2..24 even
+        invalid: () => 1 + 2 * Math.floor(Math.random() * 12),    // 1..23 odd
+      },
+      {
+        label: 'MULTIPLES OF 3',
+        rule:  v => MuncherRules.isMultipleOf(Number(v), 3),
+        valid:   () => 3 * (1 + Math.floor(Math.random() * 12)),  // 3..36
+        invalid: () => { let n; do { n = 1 + Math.floor(Math.random() * 35); } while (n % 3 === 0); return n; },
+      },
+      {
+        label: 'MULTIPLES OF 5',
+        rule:  v => MuncherRules.isMultipleOf(Number(v), 5),
+        valid:   () => 5 * (1 + Math.floor(Math.random() * 10)),  // 5..50
+        invalid: () => { let n; do { n = 1 + Math.floor(Math.random() * 49); } while (n % 5 === 0); return n; },
+      },
+      {
+        label: 'PRIME NUMBERS',
+        rule:  v => MuncherRules.isPrime(Number(v)),
+        valid:   () => { const primes = [2,3,5,7,11,13,17,19,23,29,31,37,41,43]; return primes[Math.floor(Math.random() * primes.length)]; },
+        invalid: () => { let n; do { n = 4 + Math.floor(Math.random() * 36); } while (MuncherRules.isPrime(n)); return n; },
+      },
+      {
+        label: 'EQUALS 12',
+        rule:  v => MuncherRules.equalsTarget(v, 12),
+        valid:   () => { const opts = ['12', '6+6', '10+2', '4+8', '15-3', '20-8', '4*3', '6*2', '24/2']; return opts[Math.floor(Math.random()*opts.length)]; },
+        invalid: () => { const opts = ['11', '13', '5+8', '4+9', '20-9', '3*5', '4*4', '7+4', '15-2']; return opts[Math.floor(Math.random()*opts.length)]; },
+      },
+      {
+        label: 'COMPOSITE NUMBERS',
+        rule:  v => MuncherRules.isComposite(Number(v)),
+        valid:   () => { const c = [4,6,8,9,10,12,14,15,16,18,20,21,22,24,25,26,27,28]; return c[Math.floor(Math.random() * c.length)]; },
+        invalid: () => { const p = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,1]; return p[Math.floor(Math.random() * p.length)]; },
+      },
+      {
+        label: 'MULTIPLES OF 7',
+        rule:  v => MuncherRules.isMultipleOf(Number(v), 7),
+        valid:   () => 7 * (1 + Math.floor(Math.random() * 10)),
+        invalid: () => { let n; do { n = 1 + Math.floor(Math.random() * 70); } while (n % 7 === 0); return n; },
+      },
+      {
+        label: 'EQUALS 24',
+        rule:  v => MuncherRules.equalsTarget(v, 24),
+        valid:   () => { const opts = ['24', '20+4', '12+12', '30-6', '8*3', '6*4', '48/2', '100-76']; return opts[Math.floor(Math.random()*opts.length)]; },
+        invalid: () => { const opts = ['23', '25', '20+5', '8+15', '30-5', '5*5', '49/2', '6+19']; return opts[Math.floor(Math.random()*opts.length)]; },
+      },
+      {
+        label: 'MULTIPLES OF 4',
+        rule:  v => MuncherRules.isMultipleOf(Number(v), 4),
+        valid:   () => 4 * (1 + Math.floor(Math.random() * 12)),
+        invalid: () => { let n; do { n = 1 + Math.floor(Math.random() * 48); } while (n % 4 === 0); return n; },
+      },
+      {
+        label: 'PRIMES UP TO 50',
+        rule:  v => MuncherRules.isPrime(Number(v)),
+        valid:   () => { const primes = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47]; return primes[Math.floor(Math.random() * primes.length)]; },
+        invalid: () => { let n; do { n = 4 + Math.floor(Math.random() * 46); } while (MuncherRules.isPrime(n)); return n; },
+      },
+    ];
+
+    // ── Game state ────────────────────────────────────────────
+    const COLS = 6, ROWS = 5;
+    const SAVE_KEY = 'glitterbomb_munchers_v1';
+    const state = {
+      score: 0,
+      lives: 3,
+      level: 0,           // 0-indexed into LEVELS
+      muncher: { c: 2, r: 2 },
+      cells: [],          // [{value, valid, eaten}] flat row-major
+      busy: false,
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.highScore === 'number') state.highScore = data.highScore;
+      } catch {}
+    }
+    function saveHigh() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ highScore: Math.max(state.score, state.highScore || 0) }));
+      } catch {}
+    }
+    loadSave();
+
+    // ── Level generation ──────────────────────────────────────
+    function buildLevel(idx) {
+      const L = LEVELS[idx];
+      const total = COLS * ROWS;
+      const validCount = 8 + Math.floor(Math.random() * 4); // 8–11 correct cells
+
+      const cells = [];
+      for (let i = 0; i < total; i++) cells.push(null);
+
+      // Pick random indices for valid cells
+      const indices = Array.from({ length: total }, (_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      const validIdxs = new Set(indices.slice(0, validCount));
+
+      for (let i = 0; i < total; i++) {
+        let v, isValid;
+        let safety = 0;
+        if (validIdxs.has(i)) {
+          do { v = L.valid(); safety++; } while (!L.rule(typeof v === 'string' ? v : Number(v)) && safety < 20);
+          isValid = true;
+        } else {
+          do { v = L.invalid(); safety++; } while (L.rule(typeof v === 'string' ? v : Number(v)) && safety < 20);
+          isValid = false;
+        }
+        cells[i] = { value: v, valid: isValid, eaten: false };
+      }
+
+      // Center muncher and clear that cell so player isn't dropped on a wrong cell
+      state.muncher = { c: 2, r: 2 };
+      const centerIdx = state.muncher.r * COLS + state.muncher.c;
+      cells[centerIdx] = { value: '', valid: false, eaten: true, isStart: true };
+
+      state.cells = cells;
+    }
+
+    // ── Render ────────────────────────────────────────────────
+    const $grid = document.getElementById('grid');
+    const $score = document.getElementById('score');
+    const $level = document.getElementById('level');
+    const $lives = document.getElementById('lives');
+    const $rule  = document.getElementById('rule-text');
+    const $status = document.getElementById('status');
+    const $modal = document.getElementById('modal');
+
+    function renderGrid() {
+      $grid.innerHTML = '';
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const idx = r * COLS + c;
+          const cell = state.cells[idx];
+          const div = document.createElement('div');
+          div.className = 'cell';
+          div.dataset.r = r; div.dataset.c = c;
+          if (cell.eaten) div.classList.add('empty');
+          if (state.muncher.c === c && state.muncher.r === r) {
+            div.classList.add('muncher-here');
+            div.textContent = '🐸';
+          } else if (!cell.eaten) {
+            div.textContent = cell.value;
+          }
+          div.addEventListener('click', () => onCellTap(c, r));
+          $grid.appendChild(div);
+        }
+      }
+    }
+    function renderHUD() {
+      $score.textContent = state.score;
+      $level.textContent = state.level + 1;
+      $lives.innerHTML = '';
+      for (let i = 0; i < state.lives; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'life-dot';
+        $lives.appendChild(dot);
+      }
+      $rule.textContent = LEVELS[state.level].label;
+    }
+
+    // ── Input ─────────────────────────────────────────────────
+    function onCellTap(c, r) {
+      if (state.busy) return;
+      const dx = Math.abs(c - state.muncher.c), dy = Math.abs(r - state.muncher.r);
+      // must be exactly 1 step horizontally OR vertically
+      if ((dx === 1 && dy === 0) || (dx === 0 && dy === 1)) {
+        moveMuncherTo(c, r);
+      } else if (dx === 0 && dy === 0) {
+        // tapping own cell does nothing
+      } else {
+        $status.textContent = 'Tap an ADJACENT square (one step at a time).';
+      }
+    }
+
+    function moveMuncherTo(c, r) {
+      state.busy = true;
+      state.muncher = { c, r };
+      const idx = r * COLS + c;
+      const cell = state.cells[idx];
+      const $cellEl = $grid.children[idx];
+
+      if (cell.eaten) {
+        // already eaten — just step (no munch)
+        renderGrid();
+        state.busy = false;
+        return;
+      }
+
+      const isCorrect = cell.valid;
+      cell.eaten = true;
+
+      if (isCorrect) {
+        state.score += 10 + state.level * 2;
+        $cellEl.classList.add('correct-flash');
+        $status.textContent = 'YUM! +' + (10 + state.level * 2);
+      } else {
+        state.lives -= 1;
+        $cellEl.classList.add('wrong-flash');
+        $status.textContent = 'BLECH! That was not ' + LEVELS[state.level].label.toLowerCase() + '.';
+      }
+
+      setTimeout(() => {
+        renderGrid();
+        renderHUD();
+        if (state.lives <= 0) {
+          gameOver(false);
+        } else if (allValidEaten()) {
+          if (state.level + 1 >= LEVELS.length) {
+            gameOver(true);
+          } else {
+            state.level += 1;
+            startLevel();
+          }
+        } else {
+          state.busy = false;
+        }
+      }, 480);
+    }
+
+    function allValidEaten() {
+      return state.cells.every(c => !c.valid || c.eaten);
+    }
+
+    // ── Flow control ──────────────────────────────────────────
+    function startLevel() {
+      buildLevel(state.level);
+      renderGrid();
+      renderHUD();
+      $status.textContent = 'New level! Munch all the ' + LEVELS[state.level].label.toLowerCase() + '.';
+      state.busy = false;
+    }
+
+    function startGame() {
+      state.score = 0; state.lives = 3; state.level = 0;
+      $modal.style.display = 'none';
+      startLevel();
+    }
+
+    function gameOver(won) {
+      saveHigh();
+      $modal.innerHTML = `
+        <div class="modal">
+          <h1 style="color: ${won ? 'var(--accent)' : 'var(--danger)'};">
+            ${won ? 'YOU WIN!' : 'GAME OVER'}
+          </h1>
+          <p>${won ? 'You munched every level. Math wizard status: confirmed.' : 'The munchers got hungry. Try again?'}</p>
+          <div class="stats">FINAL SCORE: ${state.score} • LEVEL REACHED: ${state.level + 1}</div>
+          <button id="restart-btn">${won ? 'PLAY AGAIN' : 'TRY AGAIN'}</button>
+          <div><a class="home-link" href="/">← back to garden</a></div>
+        </div>`;
+      $modal.style.display = 'flex';
+      document.getElementById('restart-btn').addEventListener('click', startGame);
+    }
+
+    // ── Keyboard controls (laptop play, optional) ─────────────
+    document.addEventListener('keydown', (e) => {
+      if ($modal.style.display !== 'none') return;
+      if (state.busy) return;
+      let dc = 0, dr = 0;
+      if (e.key === 'ArrowLeft' || e.key === 'a') dc = -1;
+      else if (e.key === 'ArrowRight' || e.key === 'd') dc = 1;
+      else if (e.key === 'ArrowUp' || e.key === 'w') dr = -1;
+      else if (e.key === 'ArrowDown' || e.key === 's') dr = 1;
+      else return;
+      e.preventDefault();
+      const nc = state.muncher.c + dc, nr = state.muncher.r + dr;
+      if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return;
+      moveMuncherTo(nc, nr);
+    });
+
+    // ── Boot ──────────────────────────────────────────────────
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    // Pre-render an empty grid behind the modal so the page looks intentional
+    state.cells = Array.from({ length: COLS * ROWS }, () => ({ value: '', valid: false, eaten: true }));
+    renderGrid();
+    renderHUD();
+  })();
+  </script>
+</body>
+</html>
