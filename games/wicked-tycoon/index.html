@@ -896,12 +896,33 @@ const Scene3D = {
 
     if (w.interior) {
       // Interior room — no fog, no ground plane, no sky particles
-      // ITER-2: middle ground after iter-1 went too dark. Walls should read as blush rose.
-      const ambient = new THREE.AmbientLight(0xFFEFE0, 0.62);
+      // ITER-3d: CINEMATIC LIGHTING — soft pink ambient + warm gold directional with shadows
+      // Reference: founder's master prompt — "pink + gold = luxury fantasy; shadows = realism"
+      const ambient = new THREE.AmbientLight(0xFFE0F0, 0.55); // soft pink ambient
       this.scene.add(ambient);
-      const fill = new THREE.DirectionalLight(0xFFE4C8, 0.42);
-      fill.position.set(5, 8, 5);
-      this.scene.add(fill);
+      // Warm gold key light with dramatic shadows
+      const sunLight = new THREE.DirectionalLight(0xFFF5D7, 1.05);
+      sunLight.position.set(8, 14, 6);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.left = -14;
+      sunLight.shadow.camera.right = 14;
+      sunLight.shadow.camera.top = 12;
+      sunLight.shadow.camera.bottom = -12;
+      sunLight.shadow.camera.near = 1;
+      sunLight.shadow.camera.far = 40;
+      sunLight.shadow.bias = -0.0005;
+      this.scene.add(sunLight);
+      // Cool counter-fill from opposite side (soft pink rim)
+      const rim = new THREE.DirectionalLight(0xFFB8D4, 0.35);
+      rim.position.set(-8, 6, -4);
+      this.scene.add(rim);
+      // Enable renderer shadow map for the interior session
+      if (this.renderer) {
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
       this.buildInteriorRoom(w);
     } else {
     this.scene.fog = new THREE.Fog(w.fog.color, w.fog.near, w.fog.far);
@@ -1174,11 +1195,12 @@ const Scene3D = {
     if (!this._procTex) this._procTex = this._buildProcTextures();
     const tex = this._procTex;
 
-    // FLOOR — herringbone walnut parquet (textured)
+    // ITER-3d: polished parquet floor — drop roughness for slight reflection
     const floorMat = new THREE.MeshStandardMaterial({
       map: tex.parquet,
-      roughness: 0.55,
-      metalness: 0.05,
+      roughness: 0.22,
+      metalness: 0.18,
+      envMapIntensity: 1.0,
     });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(r.width, r.depth), floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -1252,7 +1274,8 @@ const Scene3D = {
     this.scene.add(rightTrim);
 
     // Two arched windows on back wall (amber emissive panes)
-    const winMat = new THREE.MeshStandardMaterial({ color: 0xFFD4A0, emissive: 0xFFD4A0, emissiveIntensity: 0.55, transparent: true, opacity: 0.85 });
+    // ITER-3d: bright emissive window panes — read as "bright outside light" + bloom-friendly
+    const winMat = new THREE.MeshStandardMaterial({ color: 0xFFFAF0, emissive: 0xFFE8C8, emissiveIntensity: 1.6, transparent: true, opacity: 0.95 });
     const winFrameMat = new THREE.MeshStandardMaterial({ color: 0xE8C090, roughness: 0.5 });
     for (const wx of [-3.5, 3.5]) {
       // Window pane
@@ -1270,15 +1293,76 @@ const Scene3D = {
         frame.position.set(wx + side, 3.4, hd - 0.09);
         this.scene.add(frame);
       }
-      // Window glow light — ITER-2: bumped back up slightly for warmth without bleaching walls
-      const winLight = new THREE.PointLight(0xFFD4A0, 0.6, 13);
+      // ITER-3d: window light beefed up to read as bright outside source through glowing panes
+      const winLight = new THREE.PointLight(0xFFE0C0, 0.85, 16);
       winLight.position.set(wx, 3.5, hd - 1.5);
       this.scene.add(winLight);
     }
-    // Soft ambient glow for interior — ITER-2: tuned
-    const roomGlow = new THREE.PointLight(0xFFE8D8, 0.28, 28);
+    // ITER-3d: room glow accent — pink-ish for luxury fantasy palette
+    const roomGlow = new THREE.PointLight(0xFFC8DC, 0.42, 30);
     roomGlow.position.set(0, 4.5, 0);
     this.scene.add(roomGlow);
+    // ITER-3d: corner accent lights — uplight near key zones for depth
+    const bedAccent = new THREE.PointLight(0xFFB8D4, 0.55, 8);
+    bedAccent.position.set(7, 1.5, 7);
+    this.scene.add(bedAccent);
+    const vanityAccent = new THREE.PointLight(0xFFD4A0, 0.5, 7);
+    vanityAccent.position.set(-7, 2.0, 3);
+    this.scene.add(vanityAccent);
+    const fireplaceAccent = new THREE.PointLight(0xFFAE60, 0.65, 9);
+    fireplaceAccent.position.set(-10, 2.5, -8);
+    this.scene.add(fireplaceAccent);
+
+    // ITER-3d: SPARKLE PARTICLE SYSTEM — floating dust motes / magic sparkles
+    // 350 points across the upper interior; cheap PointsMaterial; iPad-safe
+    const sparkleGeo = new THREE.BufferGeometry();
+    const sparkleCount = 350;
+    const sparklePos = new Float32Array(sparkleCount * 3);
+    for (let i = 0; i < sparkleCount; i++) {
+      sparklePos[i * 3]     = (Math.random() - 0.5) * (r.width - 1);
+      sparklePos[i * 3 + 1] = 0.6 + Math.random() * (ht - 1);
+      sparklePos[i * 3 + 2] = (Math.random() - 0.5) * (r.depth - 1);
+    }
+    sparkleGeo.setAttribute('position', new THREE.BufferAttribute(sparklePos, 3));
+    const sparkleMat = new THREE.PointsMaterial({
+      size: 0.13,
+      color: 0xFFE8F0,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    const sparkles = new THREE.Points(sparkleGeo, sparkleMat);
+    this.scene.add(sparkles);
+    this._sparkles = sparkles; // animate in update loop
+
+    // ITER-3d: NEON "G" SIGN on back wall (between the windows)
+    // Glowing pink emissive - reads as the famous Glinda "G" monogram
+    const neonMat = new THREE.MeshStandardMaterial({
+      color: 0xFF6FB5,
+      emissive: 0xFF80C8,
+      emissiveIntensity: 2.2,
+      roughness: 0.4,
+    });
+    const neonGroup = new THREE.Group();
+    // Stem of the G - 3/4 ring open on the right
+    const gRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.07, 8, 26, Math.PI * 1.55), neonMat);
+    gRing.rotation.z = -Math.PI * 0.22; // open the gap to the right
+    neonGroup.add(gRing);
+    // Inner crossbar at the right side of the G
+    const gBar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.07), neonMat);
+    gBar.position.set(0.35, -0.05, 0); neonGroup.add(gBar);
+    // Backing plate (subtle)
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.7), new THREE.MeshStandardMaterial({ color: 0x2A1230, roughness: 0.85 }));
+    plate.position.z = -0.06; neonGroup.add(plate);
+    neonGroup.position.set(0, 4.2, hd - 0.18);
+    this.scene.add(neonGroup);
+    // Pink wash light from the neon onto surrounding wall
+    const neonLight = new THREE.PointLight(0xFF80C8, 0.85, 8);
+    neonLight.position.set(0, 4.2, hd - 1.0);
+    this.scene.add(neonLight);
+    this._neonLight = neonLight;
   },
 
   addAtmosphereParticles(world) {
@@ -1533,6 +1617,16 @@ const Scene3D = {
         bg.userData.wandLight.intensity = 1.0 + Math.sin(t * 2.5) * 0.7;
       }
     });
+
+    // ITER-3d: drift the sparkle particles (slow Y rotation + tiny vertical wobble)
+    if (this._sparkles) {
+      this._sparkles.rotation.y = t * 0.04;
+      this._sparkles.position.y = Math.sin(t * 0.6) * 0.15;
+    }
+    // ITER-3d: subtle neon flicker for the "G" sign
+    if (this._neonLight) {
+      this._neonLight.intensity = 0.85 + Math.sin(t * 7.3) * 0.08 + (Math.random() < 0.02 ? -0.3 : 0);
+    }
 
     // Animate mailbox flag
     if (this.mailboxMesh && this.mailboxMesh.userData.flag) {
