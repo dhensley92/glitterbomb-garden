@@ -247,14 +247,16 @@
   </div>
 
   <!-- Status -->
-  <div id="status">Tap an adjacent square to move &amp; munch.</div>
+  <div id="status">Tap a neighbor to walk. Double-tap to munch!</div>
 
   <!-- Start modal -->
   <div class="modal-overlay" id="modal" style="display:flex;">
     <div class="modal">
       <div class="intro-muncher"><div class="mouth"></div></div>
       <h1>NUMBER MUNCHERS</h1>
-      <p>Tap a square next to the muncher to move and munch the number.<br>
+      <p><b>Walk:</b> tap any neighbor square (or use arrow keys).<br>
+         <b>Munch:</b> double-tap the number you want to eat<br>
+         <span style="opacity:0.85">(or press SPACE on a keyboard).</span><br><br>
          Munch only the numbers that match the rule!<br>
          Wrong munches cost a life.</p>
       <div class="stats">10 LEVELS • EVERY 4TH MULTIPLE OF MATH</div>
@@ -468,33 +470,62 @@
     }
 
     // ── Input ─────────────────────────────────────────────────
+    // Original Number Munchers UX: move freely with arrows, hit space to munch.
+    // iPad version: SINGLE TAP adjacent cell = move, DOUBLE TAP any cell = munch
+    // (double-tap muncher's current cell to munch in place; double-tap an adjacent
+    //  cell to move + munch in one action).
+    const DOUBLE_TAP_MS = 380;
+    let lastTap = { c: -1, r: -1, t: 0 };
+
     function onCellTap(c, r) {
       if (state.busy) return;
+      const now = Date.now();
+      const isDouble = (now - lastTap.t < DOUBLE_TAP_MS) && lastTap.c === c && lastTap.r === r;
+      lastTap = { c, r, t: now };
+
       const dx = Math.abs(c - state.muncher.c), dy = Math.abs(r - state.muncher.r);
-      // must be exactly 1 step horizontally OR vertically
-      if ((dx === 1 && dy === 0) || (dx === 0 && dy === 1)) {
-        moveMuncherTo(c, r);
-      } else if (dx === 0 && dy === 0) {
-        // tapping own cell does nothing
+      const isAdjacent = (dx === 1 && dy === 0) || (dx === 0 && dy === 1);
+      const isOwnCell  = (dx === 0 && dy === 0);
+
+      if (isDouble) {
+        // MUNCH intent
+        if (isOwnCell) {
+          munchHere();
+        } else if (isAdjacent) {
+          // move + munch in one motion
+          state.muncher = { c, r };
+          renderGrid();
+          munchHere();
+        } else {
+          $status.textContent = 'Walk closer first — double-tap only works on the muncher or an adjacent square.';
+        }
       } else {
-        $status.textContent = 'Tap an ADJACENT square (one step at a time).';
+        // SINGLE TAP intent → move only (no munch)
+        if (isAdjacent) {
+          state.muncher = { c, r };
+          renderGrid();
+          $status.textContent = 'Double-tap to munch! Or single-tap a neighbor to keep walking.';
+        } else if (isOwnCell) {
+          // first tap on own cell — flag that a second tap will munch
+          $status.textContent = 'Tap me again to munch this square!';
+        } else {
+          $status.textContent = 'Walk one square at a time. Tap a neighbor!';
+        }
       }
     }
 
-    function moveMuncherTo(c, r) {
-      state.busy = true;
-      state.muncher = { c, r };
+    function munchHere() {
+      const c = state.muncher.c, r = state.muncher.r;
       const idx = r * COLS + c;
       const cell = state.cells[idx];
       const $cellEl = $grid.children[idx];
 
       if (cell.eaten) {
-        // already eaten — just step (no munch)
-        renderGrid();
-        state.busy = false;
+        $status.textContent = 'Nothing here to munch — keep walking!';
         return;
       }
 
+      state.busy = true;
       const isCorrect = cell.valid;
       cell.eaten = true;
 
@@ -535,7 +566,7 @@
       buildLevel(state.level);
       renderGrid();
       renderHUD();
-      $status.textContent = 'New level! Munch all the ' + LEVELS[state.level].label.toLowerCase() + '.';
+      $status.textContent = 'New level — munch all the ' + LEVELS[state.level].label.toLowerCase() + '. Walk freely, double-tap to eat!';
       state.busy = false;
     }
 
@@ -561,10 +592,20 @@
       document.getElementById('restart-btn').addEventListener('click', startGame);
     }
 
-    // ── Keyboard controls (laptop play, optional) ─────────────
+    // ── Keyboard controls (laptop play) ───────────────────────
+    // Classic Number Munchers feel: arrows MOVE, Space/Enter MUNCH.
     document.addEventListener('keydown', (e) => {
       if ($modal.style.display !== 'none') return;
       if (state.busy) return;
+
+      // Munch keys
+      if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
+        e.preventDefault();
+        munchHere();
+        return;
+      }
+
+      // Movement keys — single cell, no munch
       let dc = 0, dr = 0;
       if (e.key === 'ArrowLeft' || e.key === 'a') dc = -1;
       else if (e.key === 'ArrowRight' || e.key === 'd') dc = 1;
@@ -574,7 +615,9 @@
       e.preventDefault();
       const nc = state.muncher.c + dc, nr = state.muncher.r + dr;
       if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return;
-      moveMuncherTo(nc, nr);
+      state.muncher = { c: nc, r: nr };
+      renderGrid();
+      $status.textContent = 'Press SPACE to munch this square.';
     });
 
     // ── Boot ──────────────────────────────────────────────────
