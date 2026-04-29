@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Sparkle Snake</title>
+  <style>
+    /* ── Glinda palette ───────────────────────────────────── */
+    :root {
+      --bg:        #1B0830;
+      --bg-deep:   #0E0420;
+      --grid:      rgba(255, 175, 220, 0.08);
+      --snake-1:   #FF4FB1;
+      --snake-2:   #FFB8DC;
+      --snake-glow:#FF80C0;
+      --snake-head:#FFE066;
+      --food:      #FFD700;
+      --food-glow: #FFE680;
+      --text:      #FFFFFF;
+      --accent:    #FFE066;
+      --danger:    #FF4080;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at 50% 30%, #2A0F40 0%, var(--bg-deep) 80%);
+      color: var(--text);
+      font-family: 'Courier New', 'Menlo', monospace;
+      overflow: hidden; touch-action: none;
+      user-select: none; -webkit-user-select: none;
+      height: 100%;
+    }
+    body {
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh; padding: 12px;
+    }
+
+    /* HUD */
+    #hud {
+      width: 100%; max-width: 560px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; margin-bottom: 8px;
+      background: var(--bg); border: 2px solid var(--snake-1);
+      border-radius: 10px; box-shadow: 0 0 20px rgba(255, 79, 177, 0.4);
+    }
+    #hud .left, #hud .right { display: flex; gap: 18px; align-items: center; }
+    #hud .label { font-size: 11px; color: var(--accent); letter-spacing: 1.5px; }
+    #hud .value { font-size: 22px; font-weight: 800; }
+    #pause-btn {
+      background: var(--bg-deep); color: var(--accent);
+      border: 2px solid var(--accent); border-radius: 8px;
+      font-family: inherit; font-size: 14px; font-weight: 700;
+      padding: 8px 14px; cursor: pointer;
+      letter-spacing: 1px;
+    }
+    #pause-btn:active { transform: translateY(1px); }
+
+    /* Canvas frame */
+    #canvas-wrap {
+      width: 100%; max-width: 560px;
+      background: var(--bg);
+      border: 3px solid var(--snake-1);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 0 30px rgba(255, 79, 177, 0.35);
+      position: relative;
+    }
+    #snakeGame {
+      display: block; width: 100%; height: auto;
+      background: #100422;
+      border-radius: 8px;
+    }
+
+    /* Sparkle overlay */
+    .sparkle-burst {
+      position: absolute; pointer-events: none;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--food-glow);
+      box-shadow: 0 0 12px var(--food-glow);
+      animation: sparkleAway 0.8s ease-out forwards;
+    }
+    @keyframes sparkleAway {
+      0%   { opacity: 1; transform: translate(0,0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+    }
+
+    /* On-screen D-pad (iPad fallback if swipe is missed) */
+    #dpad {
+      width: 100%; max-width: 360px; margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 6px;
+    }
+    .dbtn {
+      background: var(--bg);
+      border: 2px solid var(--snake-1);
+      color: var(--accent);
+      font-size: 28px; font-weight: 800;
+      padding: 14px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(255, 79, 177, 0.25);
+    }
+    .dbtn:active { background: var(--snake-1); color: var(--bg); transform: scale(0.96); }
+    #dup    { grid-column: 2; grid-row: 1; }
+    #dleft  { grid-column: 1; grid-row: 2; }
+    #ddown  { grid-column: 2; grid-row: 2; }
+    #dright { grid-column: 3; grid-row: 2; }
+    .dbtn-spacer { grid-column: 2; grid-row: 3; visibility: hidden; }
+
+    /* Status hint */
+    #status {
+      width: 100%; max-width: 560px;
+      margin-top: 10px; padding: 6px 12px;
+      text-align: center; font-size: 13px; color: var(--accent);
+      letter-spacing: 1px;
+      min-height: 20px;
+    }
+
+    /* Modal (start, game over) */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(14, 4, 32, 0.94);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 20px;
+    }
+    .modal {
+      background: var(--bg);
+      border: 3px solid var(--snake-1);
+      border-radius: 14px;
+      padding: 32px 24px; max-width: 460px; width: 100%;
+      text-align: center;
+      box-shadow: 0 0 48px rgba(255, 79, 177, 0.5);
+    }
+    .modal h1 {
+      font-size: 36px; margin: 0 0 8px 0; color: var(--accent);
+      text-shadow: 0 0 14px rgba(255, 224, 102, 0.6);
+      letter-spacing: 2px;
+    }
+    .modal p  { font-size: 15px; line-height: 1.55; color: var(--text); margin: 12px 0; }
+    .modal .stats { font-size: 14px; color: var(--accent); margin: 14px 0; letter-spacing: 1px; }
+    .modal button {
+      margin-top: 16px; padding: 14px 32px;
+      font-family: inherit; font-size: 18px; font-weight: 800;
+      background: var(--snake-1); color: var(--bg);
+      border: 2px solid var(--accent); border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #8E1F61;
+    }
+    .modal button:active { transform: translateY(2px); box-shadow: 0 2px 0 #8E1F61; }
+    .modal .home-link {
+      display: inline-block; margin-top: 14px;
+      color: var(--accent); text-decoration: none; font-size: 13px;
+      letter-spacing: 1px;
+    }
+    .modal .crown {
+      font-size: 64px; margin-bottom: 6px;
+      filter: drop-shadow(0 0 12px var(--food-glow));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="left">
+      <div>
+        <div class="label">SCORE</div>
+        <div class="value" id="score">0</div>
+      </div>
+      <div>
+        <div class="label">BEST</div>
+        <div class="value" id="high">0</div>
+      </div>
+    </div>
+    <div class="right">
+      <button id="pause-btn">PAUSE</button>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div id="canvas-wrap">
+    <canvas id="snakeGame" width="400" height="400" aria-label="Sparkle Snake game canvas"></canvas>
+  </div>
+
+  <!-- D-pad -->
+  <div id="dpad" role="group" aria-label="direction controls">
+    <button class="dbtn" id="dup"    aria-label="up">▲</button>
+    <button class="dbtn" id="dleft"  aria-label="left">◀</button>
+    <button class="dbtn" id="ddown"  aria-label="down">▼</button>
+    <button class="dbtn" id="dright" aria-label="right">▶</button>
+    <div class="dbtn-spacer"></div>
+  </div>
+
+  <!-- Status -->
+  <div id="status">Swipe to turn — or use the buttons / arrow keys.</div>
+
+  <!-- Start modal -->
+  <div class="modal-overlay" id="modal" style="display:flex;">
+    <div class="modal">
+      <div class="crown">👑</div>
+      <h1>SPARKLE SNAKE</h1>
+      <p><b>Eat the crown</b> to grow.<br>
+         <b>Swipe</b> on the board to turn (or use the arrow buttons / keys).<br>
+         Don't hit the wall, don't bite your tail!</p>
+      <div class="stats">EVERY 5 CROWNS = SPEED BOOST</div>
+      <button id="start-btn">START</button>
+      <div><a class="home-link" href="/">← back to garden</a></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ── Setup ────────────────────────────────────────────────
+    const canvas = document.getElementById('snakeGame');
+    const ctx = canvas.getContext('2d');
+    const $score  = document.getElementById('score');
+    const $high   = document.getElementById('high');
+    const $pause  = document.getElementById('pause-btn');
+    const $status = document.getElementById('status');
+    const $modal  = document.getElementById('modal');
+    const $wrap   = document.getElementById('canvas-wrap');
+
+    // Internal logical resolution stays constant; CSS scales the canvas
+    const TILE = 20;
+    const TILES = 20;       // 20×20 board
+    const W = TILE * TILES; // 400
+    canvas.width = W; canvas.height = W;
+
+    const SAVE_KEY = 'glitterbomb_snake_v1';
+    const TICK_START = 160;
+    const TICK_FLOOR = 70;
+    const TICK_STEP = 4;
+
+    let snake, dx, dy, food, score, high, tickMs, alive, paused, raf, lastTick;
+
+    function loadHigh() {
+      try { return parseInt(localStorage.getItem(SAVE_KEY) || '0', 10) || 0; }
+      catch { return 0; }
+    }
+    function saveHigh() {
+      try { localStorage.setItem(SAVE_KEY, String(high)); } catch {}
+    }
+
+    // ── Game lifecycle ───────────────────────────────────────
+    function reset() {
+      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      dx = 0; dy = 0;
+      score = 0; tickMs = TICK_START; alive = true; paused = false;
+      placeFood();
+      $score.textContent = '0';
+      $pause.textContent = 'PAUSE';
+      lastTick = performance.now();
+    }
+
+    function placeFood() {
+      while (true) {
+        const fx = Math.floor(Math.random() * TILES);
+        const fy = Math.floor(Math.random() * TILES);
+        if (!snake.some(p => p.x === fx && p.y === fy)) {
+          food = { x: fx, y: fy };
+          return;
+        }
+      }
+    }
+
+    function step() {
+      if (dx === 0 && dy === 0) return;     // not started
+      const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+      // Wall collision
+      if (head.x < 0 || head.x >= TILES || head.y < 0 || head.y >= TILES) {
+        return gameOver();
+      }
+      // Self collision
+      for (let i = 0; i < snake.length; i++) {
+        if (snake[i].x === head.x && snake[i].y === head.y) return gameOver();
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        $score.textContent = String(score);
+        if (score > high) { high = score; $high.textContent = String(high); saveHigh(); }
+        // Speed up every 5 crowns
+        if (score % 50 === 0 && tickMs > TICK_FLOOR) {
+          tickMs = Math.max(TICK_FLOOR, tickMs - TICK_STEP * 5);
+          $status.textContent = '✨ SPEED UP! ✨';
+        } else {
+          $status.textContent = '+10 crown! Keep going!';
+        }
+        burstSparkle(head.x, head.y);
+        placeFood();
+      } else {
+        snake.pop();
+      }
+    }
+
+    // ── Render ───────────────────────────────────────────────
+    function draw() {
+      // bg
+      ctx.fillStyle = '#100422';
+      ctx.fillRect(0, 0, W, W);
+
+      // subtle grid
+      ctx.strokeStyle = 'rgba(255, 175, 220, 0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < TILES; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * TILE, 0); ctx.lineTo(i * TILE, W); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * TILE); ctx.lineTo(W, i * TILE); ctx.stroke();
+      }
+
+      // food (golden crown gem)
+      const fcx = food.x * TILE + TILE / 2;
+      const fcy = food.y * TILE + TILE / 2;
+      const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 240);
+      ctx.shadowColor = '#FFE680';
+      ctx.shadowBlur  = 16 * pulse;
+      ctx.fillStyle = '#FFD700';
+      // diamond crown shape
+      ctx.beginPath();
+      ctx.moveTo(fcx, fcy - 7);
+      ctx.lineTo(fcx + 7, fcy + 5);
+      ctx.lineTo(fcx + 3, fcy + 7);
+      ctx.lineTo(fcx,    fcy + 4);
+      ctx.lineTo(fcx - 3, fcy + 7);
+      ctx.lineTo(fcx - 7, fcy + 5);
+      ctx.closePath();
+      ctx.fill();
+      // tiny gem dots
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(fcx - 1, fcy - 4, 2, 2);
+      ctx.shadowBlur = 0;
+
+      // snake — gradient-ribbon body + bright head
+      for (let i = snake.length - 1; i >= 0; i--) {
+        const p = snake[i];
+        const px = p.x * TILE, py = p.y * TILE;
+        if (i === 0) {
+          // head — bright pink with glow + eyes
+          ctx.shadowColor = '#FF80C0'; ctx.shadowBlur = 14;
+          ctx.fillStyle = '#FF4FB1';
+          roundRect(ctx, px + 1, py + 1, TILE - 2, TILE - 2, 5, true);
+          ctx.shadowBlur = 0;
+          // eyes — small white dots, biased in direction of motion
+          ctx.fillStyle = '#FFFFFF';
+          const eox = dx === 0 ? 0 : dx * 3;
+          const eoy = dy === 0 ? 0 : dy * 3;
+          const cx = px + TILE / 2, cy = py + TILE / 2;
+          if (dx !== 0) {
+            ctx.fillRect(cx + eox - 1, cy - 4, 2, 2);
+            ctx.fillRect(cx + eox - 1, cy + 2, 2, 2);
+          } else {
+            ctx.fillRect(cx - 4, cy + eoy - 1, 2, 2);
+            ctx.fillRect(cx + 2, cy + eoy - 1, 2, 2);
+          }
+        } else {
+          // body — alternating pink shades for ribbon look
+          const alt = i % 2 === 0 ? '#FF4FB1' : '#FFB8DC';
+          ctx.fillStyle = alt;
+          roundRect(ctx, px + 2, py + 2, TILE - 4, TILE - 4, 4, true);
+          // tiny sparkle dot on each segment
+          if (i % 3 === 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.fillRect(px + TILE / 2 - 1, py + TILE / 2 - 1, 2, 2);
+          }
+        }
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y,     x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x,     y + h, r);
+      ctx.arcTo(x,     y + h, x,     y,     r);
+      ctx.arcTo(x,     y,     x + w, y,     r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+    }
+
+    // ── Sparkle burst on eat ─────────────────────────────────
+    function burstSparkle(tx, ty) {
+      const rect = canvas.getBoundingClientRect();
+      const wrapRect = $wrap.getBoundingClientRect();
+      const sx = rect.left - wrapRect.left + (tx + 0.5) * (rect.width / TILES);
+      const sy = rect.top  - wrapRect.top  + (ty + 0.5) * (rect.height / TILES);
+      for (let i = 0; i < 8; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'sparkle-burst';
+        dot.style.left = sx + 'px';
+        dot.style.top  = sy + 'px';
+        const angle = (i / 8) * Math.PI * 2;
+        dot.style.setProperty('--dx', Math.cos(angle) * 32 + 'px');
+        dot.style.setProperty('--dy', Math.sin(angle) * 32 + 'px');
+        $wrap.appendChild(dot);
+        setTimeout(() => dot.remove(), 820);
+      }
+    }
+
+    // ── Main loop ────────────────────────────────────────────
+    function loop(now) {
+      if (!alive) return;
+      if (!paused && (now - lastTick) >= tickMs) {
+        step();
+        lastTick = now;
+      }
+      draw();
+      raf = requestAnimationFrame(loop);
+    }
+
+    function start() {
+      reset();
+      $modal.style.display = 'none';
+      lastTick = performance.now();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+      $status.textContent = 'Swipe or press an arrow to start moving!';
+    }
+
+    function gameOver() {
+      alive = false;
+      cancelAnimationFrame(raf);
+      $modal.innerHTML = `
+        <div class="modal">
+          <div class="crown" style="filter: drop-shadow(0 0 12px var(--danger));">💥</div>
+          <h1 style="color: var(--danger);">GAME OVER</h1>
+          <p>The sparkle snake has had enough.<br>Try again?</p>
+          <div class="stats">SCORE: ${score} • BEST: ${high}</div>
+          <button id="restart-btn">PLAY AGAIN</button>
+          <div><a class="home-link" href="/">← back to garden</a></div>
+        </div>`;
+      $modal.style.display = 'flex';
+      document.getElementById('restart-btn').addEventListener('click', start);
+    }
+
+    function setDir(ndx, ndy) {
+      if (!alive || paused) return;
+      // Don't allow 180° turns into yourself
+      if (snake.length > 1) {
+        if (ndx === -dx && dx !== 0) return;
+        if (ndy === -dy && dy !== 0) return;
+      }
+      dx = ndx; dy = ndy;
+    }
+
+    // ── Keyboard ─────────────────────────────────────────────
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a')      { setDir(-1, 0); e.preventDefault(); }
+      else if (e.key === 'ArrowRight' || e.key === 'd'){ setDir( 1, 0); e.preventDefault(); }
+      else if (e.key === 'ArrowUp' || e.key === 'w')   { setDir( 0,-1); e.preventDefault(); }
+      else if (e.key === 'ArrowDown' || e.key === 's') { setDir( 0, 1); e.preventDefault(); }
+      else if (e.key === ' ' || e.key === 'p' || e.key === 'P') {
+        togglePause(); e.preventDefault();
+      }
+    });
+
+    // ── D-pad ────────────────────────────────────────────────
+    document.getElementById('dup').addEventListener('click',    () => setDir(0, -1));
+    document.getElementById('ddown').addEventListener('click',  () => setDir(0,  1));
+    document.getElementById('dleft').addEventListener('click',  () => setDir(-1, 0));
+    document.getElementById('dright').addEventListener('click', () => setDir(1,  0));
+
+    // ── Swipe (touch) ────────────────────────────────────────
+    let touchStart = null;
+    canvas.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      touchStart = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    canvas.addEventListener('touchend', (e) => {
+      if (!touchStart) return;
+      const t = e.changedTouches[0];
+      const dxp = t.clientX - touchStart.x;
+      const dyp = t.clientY - touchStart.y;
+      const adx = Math.abs(dxp), ady = Math.abs(dyp);
+      if (Math.max(adx, ady) < 24) { touchStart = null; return; } // tap, ignore
+      if (adx > ady) setDir(dxp > 0 ? 1 : -1, 0);
+      else           setDir(0, dyp > 0 ? 1 : -1);
+      touchStart = null;
+    });
+
+    // ── Pause ────────────────────────────────────────────────
+    function togglePause() {
+      if (!alive) return;
+      paused = !paused;
+      $pause.textContent = paused ? 'RESUME' : 'PAUSE';
+      $status.textContent = paused ? 'Paused.' : 'Going!';
+      if (!paused) lastTick = performance.now();
+    }
+    $pause.addEventListener('click', togglePause);
+
+    // ── Boot ─────────────────────────────────────────────────
+    document.getElementById('start-btn').addEventListener('click', start);
+    high = loadHigh();
+    $high.textContent = String(high);
+    // Idle background draw so the canvas isn't empty behind the modal
+    snake = [{ x: 10, y: 10 }];
+    food = { x: 5, y: 5 };
+    dx = 0; dy = 0;
+    draw();
+  })();
+  </script>
+</body>
+</html>
