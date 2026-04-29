@@ -56,9 +56,48 @@
     }
     #pause-btn:active { transform: translateY(1px); }
 
+    /* Game row: palette + canvas side by side */
+    #game-row {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      max-width: 620px;
+    }
+
+    /* Color palette */
+    #palette {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px;
+      background: var(--bg);
+      border: 2px solid var(--snake-1);
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(255, 79, 177, 0.35);
+      flex-shrink: 0;
+    }
+    .color-btn {
+      width: 44px; height: 44px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+    }
+    .color-btn.selected {
+      border-color: #FFFFFF;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+    }
+    .color-btn:active { transform: scale(0.92); }
+
     /* Canvas frame */
     #canvas-wrap {
-      width: 100%; max-width: 560px;
+      flex: 1;
+      min-width: 0;
       background: var(--bg);
       border: 3px solid var(--snake-1);
       border-radius: 14px;
@@ -180,9 +219,12 @@
     </div>
   </div>
 
-  <!-- Canvas -->
-  <div id="canvas-wrap">
-    <canvas id="snakeGame" width="400" height="400" aria-label="Sparkle Snake game canvas"></canvas>
+  <!-- Game row: palette + canvas -->
+  <div id="game-row">
+    <div id="palette" role="group" aria-label="snake color palette"></div>
+    <div id="canvas-wrap">
+      <canvas id="snakeGame" width="400" height="400" aria-label="Sparkle Snake game canvas"></canvas>
+    </div>
   </div>
 
   <!-- D-pad -->
@@ -236,6 +278,9 @@
     const TICK_FLOOR = 70;
     const TICK_STEP = 4;
 
+    const PALETTE = ['#FF4FB1','#FFB8DC','#FFE066','#C77DFF','#7FFFD4','#6EC1FF','#FF8FA3','#FFFFFF'];
+    let nextSegmentColor = PALETTE[0];
+
     let snake, dx, dy, food, score, high, tickMs, alive, paused, raf, lastTick;
 
     function loadHigh() {
@@ -248,7 +293,11 @@
 
     // ── Game lifecycle ───────────────────────────────────────
     function reset() {
-      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      snake = [
+        { x: 10, y: 10, color: nextSegmentColor },
+        { x: 9,  y: 10, color: nextSegmentColor },
+        { x: 8,  y: 10, color: nextSegmentColor }
+      ];
       dx = 0; dy = 0;
       score = 0; tickMs = TICK_START; alive = true; paused = false;
       placeFood();
@@ -281,9 +330,11 @@
         if (snake[i].x === head.x && snake[i].y === head.y) return gameOver();
       }
 
+      const willEat = head.x === food.x && head.y === food.y;
+      head.color = willEat ? nextSegmentColor : snake[0].color;
       snake.unshift(head);
 
-      if (head.x === food.x && head.y === food.y) {
+      if (willEat) {
         score += 10;
         $score.textContent = String(score);
         if (score > high) { high = score; $high.textContent = String(high); saveHigh(); }
@@ -344,9 +395,9 @@
         const p = snake[i];
         const px = p.x * TILE, py = p.y * TILE;
         if (i === 0) {
-          // head — bright pink with glow + eyes
+          // head — segment color with glow + eyes
           ctx.shadowColor = '#FF80C0'; ctx.shadowBlur = 14;
-          ctx.fillStyle = '#FF4FB1';
+          ctx.fillStyle = p.color;
           roundRect(ctx, px + 1, py + 1, TILE - 2, TILE - 2, 5, true);
           ctx.shadowBlur = 0;
           // eyes — small white dots, biased in direction of motion
@@ -362,9 +413,8 @@
             ctx.fillRect(cx + 2, cy + eoy - 1, 2, 2);
           }
         } else {
-          // body — alternating pink shades for ribbon look
-          const alt = i % 2 === 0 ? '#FF4FB1' : '#FFB8DC';
-          ctx.fillStyle = alt;
+          // body — each segment's own color
+          ctx.fillStyle = p.color;
           roundRect(ctx, px + 2, py + 2, TILE - 4, TILE - 4, 4, true);
           // tiny sparkle dot on each segment
           if (i % 3 === 0) {
@@ -496,12 +546,28 @@
     }
     $pause.addEventListener('click', togglePause);
 
+    // ── Palette setup ────────────────────────────────────────
+    const $palette = document.getElementById('palette');
+    PALETTE.forEach(color => {
+      const btn = document.createElement('button');
+      btn.className = 'color-btn' + (color === nextSegmentColor ? ' selected' : '');
+      btn.style.background = color;
+      btn.dataset.color = color;
+      btn.setAttribute('aria-label', color);
+      btn.addEventListener('click', () => {
+        nextSegmentColor = color;
+        $palette.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+      $palette.appendChild(btn);
+    });
+
     // ── Boot ─────────────────────────────────────────────────
     document.getElementById('start-btn').addEventListener('click', start);
     high = loadHigh();
     $high.textContent = String(high);
     // Idle background draw so the canvas isn't empty behind the modal
-    snake = [{ x: 10, y: 10 }];
+    snake = [{ x: 10, y: 10, color: PALETTE[0] }];
     food = { x: 5, y: 5 };
     dx = 0; dy = 0;
     draw();
